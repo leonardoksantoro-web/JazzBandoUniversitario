@@ -1,9 +1,10 @@
 // Raccolta in locale: node scraper/aggiorna.js [--invia]
 // Scrive data/bandi.json e data/bandi.js (copia offline per il sito).
-// --invia: manda i bandi PICA al workflow n8n (PICA blocca gli IP dei server, non quelli di casa).
+// --invia: manda a n8n i bandi PICA e degli albi (alcuni siti bloccano gli IP dei server, non quelli di casa).
 const fs = require('fs');
 const path = require('path');
 const { raccogli } = require('./core');
+const { ALBI } = require('./albi');
 
 // Il token sta in .env (JAZZBANDO_INGEST_TOKEN=...), mai nel codice.
 const envFile = path.join(__dirname, '..', '.env');
@@ -11,8 +12,8 @@ if (fs.existsSync(envFile)) for (const r of fs.readFileSync(envFile, 'utf8').spl
 const N8N = process.env.JAZZBANDO_N8N || 'https://n8n.srv1645737.hstgr.cloud/webhook/jazzbando';
 const UA = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 JazzBandoUniversitario', 'Accept-Language': 'it-IT,it;q=0.9' };
 
-async function get(url) {
-  const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(60000) });
+async function get(url, opt = {}) {
+  const r = await fetch(url, { method: opt.method || 'GET', body: opt.body, headers: { ...UA, ...(opt.headers || {}) }, signal: AbortSignal.timeout(60000) });
   if (!r.ok) throw new Error(`HTTP ${r.status} su ${url}`);
   return (r.headers.get('content-type') || '').includes('json') ? r.json() : r.text();
 }
@@ -20,7 +21,7 @@ async function get(url) {
 (async () => {
   const cacheFile = path.join(__dirname, '.cache-dettagli.json');
   const cache = fs.existsSync(cacheFile) ? JSON.parse(fs.readFileSync(cacheFile, 'utf8')) : {};
-  const out = await raccogli(get, { cache, maxDettagli: 2000 });
+  const out = await raccogli(get, { cache, maxDettagli: 2000, fonti: ['MUR', 'bandiuniversita.it', 'PICA', 'Albi'], albi: ALBI });
   fs.writeFileSync(cacheFile, JSON.stringify(cache));
   const dir = path.join(__dirname, '..', 'data');
   fs.mkdirSync(dir, { recursive: true });
@@ -32,5 +33,9 @@ async function get(url) {
     const pica = out.bandi.filter(b => b.fonte === 'PICA');
     const r = await fetch(N8N + '-ingest', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-jazzbando-token': process.env.JAZZBANDO_INGEST_TOKEN || '' }, body: JSON.stringify({ fonte: 'PICA', bandi: pica }) });
     console.log('inviati a n8n:', pica.length, 'risposta', r.status, await r.text());
+    // albi d'ateneo: n8n usa solo quelli che dal server falliscono (IP bloccato)
+    const albi = out.bandi.filter(b => b.id.startsWith('albo-'));
+    const r2 = await fetch(N8N + '-ingest', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-jazzbando-token': process.env.JAZZBANDO_INGEST_TOKEN || '' }, body: JSON.stringify({ fonte: 'ALBI', bandi: albi }) });
+    console.log('albi inviati a n8n:', albi.length, 'risposta', r2.status, await r2.text());
   }
 })().catch(e => { console.error(e); process.exit(1); });

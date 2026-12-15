@@ -119,15 +119,18 @@ const TIPI = ['Dottorato', 'Assegno di ricerca', 'Contratto di ricerca', 'Incari
 
 // Parole chiave nel titolo. Usate quando la fonte non dà già un tipo affidabile.
 const PAROLE_TIPO = [
-  [/percors[oi].*formazione (iniziale|insegnanti)|abilitant|\b(30|60) cfu\b|ammissione (ai|al) (corso|corsi|percors|master)/, 'Ammissione a corsi'],
+  [/ammissione (ai|al) (corso|corsi|percors|master)/, 'Ammissione a corsi'],
   [/tutor/, 'Tutorato'],
   [/didattica integrativa|attivita integrative|integrativ[ae] (alla|della|di) didattica/, 'Didattica integrativa'],
   [/insegnament|docenza|affidament|attivita didattica|didattica curricolare|contratt[oi] di (insegnamento|docenza)|\bart\.? ?23\b/, 'Docenza a contratto'],
+  // "incarichi di insegnamento nei percorsi di formazione iniziale" è docenza: i percorsi abilitanti vengono dopo
+  [/percors[oi].*formazione (iniziale|insegnanti)|abilitant|\b(30|60) cfu\b/, 'Ammissione a corsi'],
   [/dottorat|\bph\.?d\b|doctoral/, 'Dottorato'],
   [/post.?doc|22.?bis/, 'Post-doc'],
   [/assegn[oi] (di|per attivita di) ricerca/, 'Assegno di ricerca'],
   [/incarich?[oi] di ricerca/, 'Incarico di ricerca'],
   [/contratt[oi] di ricerca|\bart\.? ?22\b/, 'Contratto di ricerca'],
+  [/bors[ae] di collaborazione|collaborazion[ei] (a tempo parziale )?(degli |per )?studenti|\b150 ore\b/, 'Collaborazione'], // lavoretti per studenti, non ricerca
   [/\bbors[ae]\b/, 'Borsa di ricerca'],
   [/ricercator|\brtt\b|\brtd|tenure/, 'Ricercatore (RTT/RTD)'],
   [/professor|\bposti? di p[oa]\b|\bp[oa] art|\bi+ fascia|prima fascia|seconda fascia|art\.? ?18\b/, 'Professore'],
@@ -378,11 +381,21 @@ function deduplica(lista) {
 const soloAttivi = (lista, oggi = oggiRoma()) => lista.filter(b => b.scadenza && b.scadenza >= oggi);
 
 // fonti: quali raccogliere. cache: oggetto persistente per i dettagli MUR.
-async function raccogli(get, { fonti = ['MUR', 'bandiuniversita.it', 'PICA'], cache = {}, maxDettagli = 400, codiciPICA } = {}) {
+async function raccogli(get, { fonti = ['MUR', 'bandiuniversita.it', 'PICA'], cache = {}, maxDettagli = 400, codiciPICA, albi = [] } = {}) {
   const oggi = oggiRoma();
   const stato = {};
   const grezzi = [];
   const lavori = { MUR: () => fonteMUR(get, cache, { maxDettagli }), PICA: () => fontePICA(get, { codiciPICA }), 'bandiuniversita.it': () => fonteBandiUniversita(get, oggi) };
+  // Albi d'ateneo (scraper/albi/*.js): l'errore di un albo non ferma gli altri.
+  lavori.Albi = async () => {
+    // in parallelo tra atenei (siti diversi), così il giro resta sotto il timeout del nodo Code di n8n
+    const parti = await Promise.all(albi.map(async a => {
+      const t0 = Date.now();
+      try { const r = await a.raccogli(get, oggi); stato['Albo ' + a.slug] = { ok: true, bandi: r.length, ms: Date.now() - t0 }; return r; }
+      catch (e) { stato['Albo ' + a.slug] = { ok: false, errore: String(e.message || e).slice(0, 200) }; return []; }
+    }));
+    return parti.flat();
+  };
   for (const f of fonti) {
     const t0 = Date.now();
     try { const r = await lavori[f](); grezzi.push(...r); stato[f] = { ok: true, bandi: r.length, ms: Date.now() - t0 }; }

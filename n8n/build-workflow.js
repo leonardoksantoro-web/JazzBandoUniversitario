@@ -4,19 +4,27 @@ const fs = require('fs');
 const path = require('path');
 
 const core = fs.readFileSync(path.join(__dirname, '..', 'scraper', 'core.js'), 'utf8');
+// Albi d'ateneo: ogni file chiama registraAlbo({...}) e si incolla così com'è.
+const dirAlbi = path.join(__dirname, '..', 'scraper', 'albi');
+const albi = fs.readdirSync(dirAlbi).filter(f => /^[a-z0-9-]+\.js$/.test(f) && f !== 'index.js').sort().map(f => fs.readFileSync(path.join(dirAlbi, f), 'utf8')).join('\n');
 const CRED = process.env.JAZZBANDO_CRED_ID ? { httpHeaderAuth: { id: process.env.JAZZBANDO_CRED_ID, name: 'brain-jazzbando-ingest' } } : undefined;
 
 const raccogliCode = `// Why Code: parsing HTML di tre fonti, dettagli in cache tra un giro e l'altro (static data), nessun nodo lo copre.
 ${core}
+const ALBI = [];
+const registraAlbo = a => ALBI.push(a);
+${albi}
 // ---- n8n: raccolta (pianificata o su richiesta) ----
 const sd = $getWorkflowStaticData('global');
 const UA = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 JazzBandoUniversitario', 'Accept-Language': 'it-IT,it;q=0.9' };
-const get = url => this.helpers.httpRequest({ url, headers: UA, timeout: 60000 });
+const get = (url, opt = {}) => this.helpers.httpRequest({ url, method: opt.method || 'GET', body: opt.body, headers: { ...UA, ...(opt.headers || {}) }, timeout: 60000 });
 sd.cache = sd.cache || {};
 // PICA blocca gli IP dei server: lo raccoglie lo script locale e lo manda al webhook di ingest.
-const r = await raccogli(get, { fonti: ['MUR', 'bandiuniversita.it'], cache: sd.cache, maxDettagli: 350 });
+const r = await raccogli(get, { fonti: ['MUR', 'bandiuniversita.it', 'Albi'], cache: sd.cache, maxDettagli: 350, albi: ALBI });
 const pica = soloAttivi(sd.pica || [], r.oggi);
-const bandi = deduplica([...r.bandi, ...pica]).sort((a, b) => a.scadenza.localeCompare(b.scadenza));
+const falliti = Object.entries(r.fonti).filter(([k, v]) => k.startsWith('Albo ') && !v.ok).map(([k]) => 'albo-' + k.slice(5) + '-');
+const daPC = soloAttivi(sd.albiLocali || [], r.oggi).filter(b => falliti.some(p => b.id.startsWith(p)));
+const bandi = deduplica([...r.bandi, ...pica, ...daPC]).sort((a, b) => a.scadenza.localeCompare(b.scadenza));
 const vivi = new Set(r.bandi.map(b => b.id));
 for (const k of Object.keys(sd.cache)) if (!vivi.has(k)) delete sd.cache[k];
 const fonti = { ...r.fonti, PICA: { ok: pica.length > 0, bandi: pica.length, ricevuto: sd.picaAggiornato || null } };
@@ -32,10 +40,20 @@ return [{ json: { aggiornato: sd.aggiornato || null, oggi, fonti: sd.fonti || {}
 const ingestCode = `// Why Code: valida il payload esterno e lo scrive nello static data.
 const sd = $getWorkflowStaticData('global');
 const body = $json.body || {};
-if (body.fonte !== 'PICA' || !Array.isArray(body.bandi)) return [{ json: { ok: false, errore: 'formato non valido' } }];
+const albi = body.fonte === 'ALBI';
+if (!['PICA', 'ALBI'].includes(body.fonte) || !Array.isArray(body.bandi)) return [{ json: { ok: false, errore: 'formato non valido' } }];
 const S = (v, n) => typeof v === 'string' ? v.slice(0, n) : null;
-const validi = body.bandi.slice(0, 5000).filter(b => b && typeof b.id === 'string' && b.id.startsWith('pica-') && /^\\d{4}-\\d{2}-\\d{2}$/.test(b.scadenza) && typeof b.url === 'string' && b.url.startsWith('https://pica.cineca.it/'));
-const pica = validi.map(b => ({ id: S(b.id, 200), fonte: 'PICA', titolo: S(b.titolo, 600), tipo: S(b.tipo, 60), ateneo: S(b.ateneo, 120), regione: S(b.regione, 40), dipartimento: S(b.dipartimento, 160), area: S(b.area, 120), ssd: Array.isArray(b.ssd) ? b.ssd.filter(x => typeof x === 'string').slice(0, 10).map(x => x.slice(0, 20)) : [], scadenza: b.scadenza, ora: S(b.ora, 5), pubblicato: S(b.pubblicato, 10), posti: Number.isFinite(b.posti) ? b.posti : null, referente: S(b.referente, 80), contatto: S(b.contatto, 120), descrizione: S(b.descrizione, 700), url: b.url, urlFonte: b.url }));
+const validi = body.bandi.slice(0, 5000).filter(b => b && typeof b.id === 'string' && b.id.startsWith(albi ? 'albo-' : 'pica-') && /^\\d{4}-\\d{2}-\\d{2}$/.test(b.scadenza) && typeof b.url === 'string' && b.url.startsWith(albi ? 'https://' : 'https://pica.cineca.it/'));
+const pica = validi.map(b => ({ id: S(b.id, 200), fonte: albi ? S(b.fonte, 40) : 'PICA', titolo: S(b.titolo, 600), tipo: S(b.tipo, 60), ateneo: S(b.ateneo, 120), regione: S(b.regione, 40), dipartimento: S(b.dipartimento, 160), area: S(b.area, 120), ssd: Array.isArray(b.ssd) ? b.ssd.filter(x => typeof x === 'string').slice(0, 10).map(x => x.slice(0, 20)) : [], scadenza: b.scadenza, ora: S(b.ora, 5), pubblicato: S(b.pubblicato, 10), posti: Number.isFinite(b.posti) ? b.posti : null, referente: S(b.referente, 80), contatto: S(b.contatto, 120), descrizione: S(b.descrizione, 700), url: b.url, urlFonte: albi && typeof b.urlFonte === 'string' && b.urlFonte.startsWith('https://') ? b.urlFonte.slice(0, 500) : b.url }));
+if (albi) {
+  // albi che bloccano l'IP del server: li manda il PC. Entrano solo quelli falliti sul server.
+  sd.albiLocali = pica;
+  sd.albiAggiornato = new Date().toISOString();
+  const falliti = Object.entries(sd.fonti || {}).filter(([k, v]) => k.startsWith('Albo ') && !v.ok).map(([k]) => 'albo-' + k.slice(5) + '-');
+  const daPC = pica.filter(b => falliti.some(p => b.id.startsWith(p)));
+  sd.bandi = [...(sd.bandi || []).filter(b => !daPC.some(x => x.id === b.id)), ...daPC].sort((a, b) => a.scadenza.localeCompare(b.scadenza));
+  return [{ json: { ok: true, ricevuti: body.bandi.length, salvati: daPC.length } }];
+}
 sd.pica = pica;
 sd.picaAggiornato = new Date().toISOString();
 sd.fonti = { ...(sd.fonti || {}), PICA: { ok: pica.length > 0, bandi: pica.length, ricevuto: sd.picaAggiornato } };

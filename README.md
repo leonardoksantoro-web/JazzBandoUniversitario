@@ -7,7 +7,7 @@ JazzBandoUniversitario raccoglie in un solo posto i bandi aperti di tutte le uni
 ```
 fonti ──► n8n (scraping ogni giorno alle 10) ──► webhook JSON ──► sito statico (index.html)
                                    ▲
-script locale (PICA) ──────────────┘   + copia offline in data/bandi.js
+script locale (PICA, albi bloccati) ┘   + copia offline in data/bandi.js
 ```
 
 | Fonte | Cosa copre | Come |
@@ -15,6 +15,7 @@ script locale (PICA) ──────────────┘   + copia off
 | [Portale bandi MUR](https://bandi.mur.gov.it) | dottorati, assegni, contratti e incarichi di ricerca, post-doc, RTT/RTD, professori, tecnologi | n8n legge gli elenchi dei bandi aperti e la scheda di ogni bando nuovo |
 | [PICA Cineca](https://pica.cineca.it) | i bandi di circa 70 atenei, compresi tutorato, didattica e personale tecnico-amministrativo | script locale: PICA blocca gli IP dei server |
 | [bandiuniversita.it](https://www.bandiuniversita.it) | gli incarichi non pubblicati sul MUR, segnalati a mano | API REST di WordPress |
+| Albi d'ateneo (`scraper/albi/`) | tutorato, didattica integrativa, docenza a contratto, borse, collaborazioni pubblicati solo sul sito dell'ateneo. Oggi 14 atenei: Bologna, Padova, Milano, Milano-Bicocca, Politecnico di Milano, Sapienza, Tor Vergata, Federico II, Palermo, Torino, Politecnico di Torino, Firenze, Pisa, Genova | un file per ateneo; n8n li legge tutti, lo script locale manda quelli che bloccano gli IP dei server (oggi Milano e Milano-Bicocca) |
 
 I bandi presenti su più fonti vengono uniti quando coincidono ateneo, scadenza, tipo e settori.
 
@@ -48,6 +49,8 @@ I bandi presenti su più fonti vengono uniti quando coincidono ateneo, scadenza,
 - Il referente (nome e cognome) di solito sta solo nel PDF del bando. Il sito lo mostra quando la fonte lo riporta, e non lo inventa.
 - Il dipartimento è noto per circa 1 bando su 5. L'elenco ufficiale dei dipartimenti copre 44 atenei statali (IndicePA): per i non statali il menu mostra solo i dipartimenti citati nei bandi.
 - Il settore concorsuale (GSD) si ricava dal settore nuovo (es. IINF-05/A). I settori vecchi (es. SECS-P/01) non hanno ancora la tabella di conversione.
-- I bandi che stanno solo negli albi d'ateneo, fuori da MUR, PICA e bandiuniversita.it, non ci sono ancora. Per aggiungere una fonte basta una funzione `fonteX(get)` in `core.js`.
+- Gli albi coprono 14 atenei. Bari è escluso: il sito ha una protezione anti-bot (captcha). Per aggiungere un ateneo basta un file in `scraper/albi/` (formato nel file `index.js`) e la prova `node scraper/prova-albo.js <slug>`.
+- Per Padova, Politecnico di Milano, Firenze e Palermo la scadenza è la fine della pubblicazione all'albo: nelle verifiche coincideva con quella del bando, ma fa fede il PDF.
+- Gli albi bloccati dal server (Milano, Milano-Bicocca) e PICA si aggiornano solo quando gira `node scraper/aggiorna.js --invia`.
 
 Fa fede solo il bando pubblicato dall'ateneo.

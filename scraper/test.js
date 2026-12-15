@@ -1,5 +1,6 @@
 // Controlli dei parser: node scraper/test.js
 const assert = require('assert');
+const fs = require('fs');
 const c = require('./core');
 
 assert.deepStrictEqual(c.ateneo('Univ. MILANO-BICOCCA'), { ateneo: 'Università di Milano-Bicocca', regione: 'Lombardia' });
@@ -42,4 +43,13 @@ assert.deepStrictEqual(c.soloAttivi([{ scadenza: '2026-12-14' }, { scadenza: '20
 
 assert.strictEqual(c.bando({titolo:'x', ente:'unibo', dipartimento:'DIPARTIMENTO DI CHIMICA E BIOLOGIA', scadenza:'2027-01-01'}).dipartimento, 'Dipartimento di Chimica e Biologia');
 assert.strictEqual(c.bando({titolo:'CONCORSO A N. 1 CONTRATTO DI RICERCA, SSD IINF-05/A, UNIVERSITÀ "LUIGI BOCCONI" DI MILANO', ente:'unibo', scadenza:'2027-01-01'}).titolo, 'Concorso a n. 1 contratto di ricerca, SSD IINF-05/A, università "Luigi Bocconi" di Milano');
+assert.strictEqual(c.tipo('Incarichi di insegnamento nei percorsi di formazione iniziale degli insegnanti'), 'Docenza a contratto');
+assert.strictEqual(c.tipo('Ammissione ai percorsi di formazione iniziale 60 CFU'), 'Ammissione a corsi');
+assert.strictEqual(c.tipo('Percorsi abilitanti 30 CFU: bando'), 'Ammissione a corsi');
+assert.strictEqual(c.tipo('Bando borse di collaborazione studenti 150 ore'), 'Collaborazione');
+// albi compatibili col nodo Code di n8n: niente require, URL, Buffer, TextDecoder, process
+for (const f of fs.readdirSync(__dirname + '/albi').filter(f => f.endsWith('.js') && f !== 'index.js')) {
+  const s = fs.readFileSync(__dirname + '/albi/' + f, 'utf8');
+  assert.ok(!/\brequire\(|new URL\(|\bBuffer\.|TextDecoder|\bprocess\./.test(s), 'albo non compatibile con n8n: ' + f);
+}
 console.log('ok: tutti i controlli passati');
