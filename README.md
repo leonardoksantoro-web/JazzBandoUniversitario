@@ -5,7 +5,7 @@ JazzBandoUniversitario raccoglie in un solo posto i bandi aperti di tutte le uni
 ## Come funziona
 
 ```
-fonti ──► n8n (scraping ogni 3 ore) ──► webhook JSON ──► sito statico (index.html)
+fonti ──► n8n (scraping ogni giorno alle 10) ──► webhook JSON ──► sito statico (index.html)
                                    ▲
 script locale (PICA) ──────────────┘   + copia offline in data/bandi.js
 ```

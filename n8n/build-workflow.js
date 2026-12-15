@@ -58,7 +58,7 @@ const risposta = (id, name, pos, cache) => ({
 const workflow = {
   name: 'JazzBando · raccogli e servi i bandi universitari',
   nodes: [
-    { id: 'sched', name: 'Ogni 3 ore', type: 'n8n-nodes-base.scheduleTrigger', typeVersion: 1.2, position: [0, 0], parameters: { rule: { interval: [{ field: 'hours', hoursInterval: 3 }] } } },
+    { id: 'sched', name: 'Ogni giorno alle 10', type: 'n8n-nodes-base.scheduleTrigger', typeVersion: 1.2, position: [0, 0], parameters: { rule: { interval: [{ field: 'days', daysInterval: 1, triggerAtHour: 10, triggerAtMinute: 0 }] } } },
     wh('wh-agg', 'Webhook aggiorna', 'GET', 'jazzbando-aggiorna', 'onReceived', [0, 180], true),
     code('c-racc', 'Raccogli bandi', raccogliCode, [260, 80]),
     wh('wh-get', 'Webhook bandi', 'GET', 'jazzbando', 'responseNode', [0, 400], false),
@@ -69,7 +69,7 @@ const workflow = {
     risposta('r-ing', 'Rispondi ingest', [520, 620], 'no-store'),
   ],
   connections: {
-    'Ogni 3 ore': { main: [[{ node: 'Raccogli bandi', type: 'main', index: 0 }]] },
+    'Ogni giorno alle 10': { main: [[{ node: 'Raccogli bandi', type: 'main', index: 0 }]] },
     'Webhook aggiorna': { main: [[{ node: 'Raccogli bandi', type: 'main', index: 0 }]] },
     'Webhook bandi': { main: [[{ node: 'Leggi bandi attivi', type: 'main', index: 0 }]] },
     'Leggi bandi attivi': { main: [[{ node: 'Rispondi bandi', type: 'main', index: 0 }]] },

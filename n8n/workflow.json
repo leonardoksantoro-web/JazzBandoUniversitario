@@ -3,7 +3,7 @@
   "nodes": [
     {
       "id": "sched",
-      "name": "Ogni 3 ore",
+      "name": "Ogni giorno alle 10",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
@@ -14,8 +14,10 @@
         "rule": {
           "interval": [
             {
-              "field": "hours",
-              "hoursInterval": 3
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 10,
+              "triggerAtMinute": 0
             }
           ]
         }
@@ -184,7 +186,7 @@
     }
   ],
   "connections": {
-    "Ogni 3 ore": {
+    "Ogni giorno alle 10": {
       "main": [
         [
           {
