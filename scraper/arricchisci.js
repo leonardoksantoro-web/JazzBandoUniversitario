@@ -70,11 +70,14 @@ function estrai(b, testo) {
 // OCR uno alla volta: il servizio gratuito ha limiti di frequenza.
 async function ocr(lotto) {
   const out = {};
-  for (const x of lotto) {
+  for (let i = 0, attese = 0; i < lotto.length; i++) {
+    const x = lotto[i];
     try { out[x.id] = await anydoc.toMarkdownBytes(x.buf, null, { ocr: 'hosted' }); }
     catch (e) {
+      // limite al minuto del piano gratuito (10 richieste): aspetta e riprova lo stesso PDF
+      if (/req\/min/i.test(e.message) && attese++ < 20) { await new Promise(r => setTimeout(r, 61000)); i--; continue; }
       console.error('OCR non riuscito', x.id, e.code, String(e.message).slice(0, 120));
-      if (/limit/i.test(e.message)) break; // limite gratuito raggiunto: le altre scansioni al prossimo giro
+      if (/limit|credits/i.test(e.message)) break; // limite gratuito raggiunto: le altre scansioni al prossimo giro
     }
   }
   return out;
