@@ -86,7 +86,27 @@ button, input, select { font: inherit; color: inherit; }
 .chip[aria-pressed="true"] .n { color: var(--su-blu); }
 .chip:disabled { background: var(--carta-2); border-style: dashed; color: var(--grigio); cursor: not-allowed; }
 .chip:disabled .n { color: var(--grigio); }
-.selettori { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; gap: var(--s3); align-items: end; }
+.gruppi { display: grid; gap: var(--s3); }
+.gruppo { margin: 0; padding: 0; border: 0; display: grid; grid-template-columns: 96px repeat(3, minmax(0, 1fr)); gap: var(--s3); align-items: start; min-width: 0; }
+/* legend flottante = elemento normale della griglia: fa da etichetta di riga */
+.gruppo legend { float: left; padding: var(--s5) 0 0; font-size: var(--t-s); font-weight: 700; color: var(--blu-scuro); }
+.campo-nota { font-size: var(--t-xs); font-weight: 400; color: var(--grigio); line-height: 1.3; }
+.filtri-dentro > .azzera { justify-self: end; }
+select option.zero { color: var(--segnaposto); }
+/* Menu con ricerca */
+.combo-campo { position: relative; }
+.combo .combo-campo input { width: 100%; padding-right: 40px; }
+.combo-apri { position: absolute; right: 1px; top: 1px; bottom: 1px; width: 36px; display: grid; place-items: center; border: 0; border-radius: 0 var(--r) var(--r) 0; background: none; color: var(--blu); cursor: pointer; }
+.combo-apri:hover { background: var(--carta); }
+.combo-lista { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + var(--s1)); max-height: 320px; overflow: auto; overscroll-behavior: contain; margin: 0; padding: var(--s1) 0; list-style: none; background: var(--bianco); border: 1px solid var(--blu-medio); border-radius: var(--r); font-size: var(--t-s); font-weight: 400; color: var(--inchiostro); min-width: min(420px, 80vw); }
+.combo-lista[hidden] { display: none; }
+.combo-lista [role=option] { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s3); padding: var(--s2) var(--s3); cursor: pointer; line-height: 1.3; }
+.combo-lista [role=option] .n { flex: none; color: var(--grigio); font-size: var(--t-xs); }
+.combo-lista [role=option]:hover, .combo-lista [role=option].attiva { background: var(--carta); }
+.combo-lista [role=option][aria-selected="true"] { font-weight: 700; color: var(--blu); }
+.combo-lista [role=option].zero { color: var(--segnaposto); }
+.combo-lista [role=option].zero .n { color: var(--segnaposto); }
+.combo-lista .nessuna { padding: var(--s2) var(--s3); color: var(--grigio); }
 .campo { display: grid; gap: 2px; font-size: var(--t-xs); font-weight: 700; color: var(--blu); }
 .campo select, .campo input {
   height: 40px; padding: 0 var(--s3); border: 1px solid var(--filetto); border-radius: var(--r);
@@ -198,10 +218,12 @@ mark { background: var(--evidenza); color: inherit; border-radius: 2px; padding:
 .piede-dentro p { margin: 0; max-width: 70ch; }
 
 @media (max-width: 1100px) {
-  .selettori { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gruppi { grid-template-columns: 1fr; }
   .corpo { grid-template-columns: minmax(0, 1fr) 340px; gap: var(--s5); }
 }
 @media (max-width: 860px) {
+  .gruppo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gruppo legend { grid-column: 1 / -1; padding: 0; }
   .testata-dentro { grid-template-columns: 1fr; padding: var(--s4); gap: var(--s4); }
   .marchio { font-size: 1.625rem; }
   .filtri-dentro { padding: var(--s3) var(--s4); }
@@ -222,7 +244,7 @@ mark { background: var(--evidenza); color: inherit; border-radius: 2px; padding:
   .esiti-testa { flex-wrap: wrap; }
 }
 @media (max-width: 520px) {
-  .selettori { grid-template-columns: 1fr; }
+  .gruppo { grid-template-columns: 1fr; }
 }
 /* Stati premuti */
 .chip:active:not(:disabled), .attivo:active, .altri:active, .azzera:active, .mobile-mappa:active { background: var(--carta); }
@@ -233,4 +255,4 @@ mark { background: var(--evidenza); color: inherit; border-radius: 2px; padding:
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 .altri[hidden] { display: none; }
 .mappa path { fill: var(--mappa-0); }
-@media (min-width: 360px) and (max-width: 520px) { .selettori { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+

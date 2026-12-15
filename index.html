@@ -19,7 +19,7 @@
     <form class="cerca" id="cerca" role="search">
       <label class="vh" for="q">Cerca nei bandi</label>
       <svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-      <input id="q" type="search" autocomplete="off" placeholder="Cerca: parola, settore (SSD), ateneo…">
+      <input id="q" type="search" autocomplete="off" placeholder="Cerca una parola: tema, settore, ateneo, dipartimento…">
     </form>
   </div>
 </header>
@@ -27,13 +27,50 @@
 <section class="filtri" aria-label="Filtri">
   <div class="filtri-dentro">
     <div class="famiglie" id="famiglie" aria-label="Tipo di bando"></div>
-    <div class="selettori">
+    <div class="gruppi">
+    <fieldset class="gruppo">
+      <legend>Dove</legend>
       <label class="campo">Regione<select id="f-regione"></select></label>
-      <label class="campo">Ateneo<select id="f-ateneo"></select></label>
+      <div class="campo combo" data-combo="ateneo">
+        <label for="f-ateneo">Ateneo</label>
+        <div class="combo-campo">
+          <input id="f-ateneo" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="l-ateneo" autocomplete="off" placeholder="Scrivi o scegli un ateneo">
+          <button type="button" class="combo-apri" tabindex="-1" aria-label="Mostra l'elenco"><svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+          <ul class="combo-lista" id="l-ateneo" role="listbox" aria-label="Ateneo" hidden></ul>
+        </div>
+      </div>
+      <div class="campo combo" data-combo="dip">
+        <label for="f-dip">Dipartimento</label>
+        <div class="combo-campo">
+          <input id="f-dip" type="text" aria-describedby="n-dip" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="l-dip" autocomplete="off" placeholder="Scrivi o scegli un dipartimento">
+          <button type="button" class="combo-apri" tabindex="-1" aria-label="Mostra l'elenco"><svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+          <ul class="combo-lista" id="l-dip" role="listbox" aria-label="Dipartimento" hidden></ul>
+        </div>
+        <small class="campo-nota" id="n-dip"></small>
+      </div>
+    </fieldset>
+    <fieldset class="gruppo">
+      <legend>Disciplina</legend>
       <label class="campo">Area scientifica<select id="f-area"></select></label>
-      <label class="campo">Dipartimento<input id="f-dip" list="dipartimenti" placeholder="es. Informatica"><datalist id="dipartimenti"></datalist></label>
-      <button type="button" class="azzera" id="azzera" hidden>Azzera i filtri</button>
+      <div class="campo combo" data-combo="gsd">
+        <label for="f-gsd">Settore concorsuale (GSD)</label>
+        <div class="combo-campo">
+          <input id="f-gsd" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="l-gsd" autocomplete="off" placeholder="es. 09/IINF-05 o informatica">
+          <button type="button" class="combo-apri" tabindex="-1" aria-label="Mostra l'elenco"><svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+          <ul class="combo-lista" id="l-gsd" role="listbox" aria-label="Settore concorsuale (GSD)" hidden></ul>
+        </div>
+      </div>
+      <div class="campo combo" data-combo="ssd">
+        <label for="f-ssd">Settore scientifico (SSD)</label>
+        <div class="combo-campo">
+          <input id="f-ssd" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="l-ssd" autocomplete="off" placeholder="es. IINF-05/A">
+          <button type="button" class="combo-apri" tabindex="-1" aria-label="Mostra l'elenco"><svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+          <ul class="combo-lista" id="l-ssd" role="listbox" aria-label="Settore scientifico (SSD)" hidden></ul>
+        </div>
+      </div>
+    </fieldset>
     </div>
+    <button type="button" class="azzera" id="azzera" hidden>Azzera i filtri</button>
   </div>
 </section>
 
@@ -90,6 +127,7 @@
     <p>Non è un sito ufficiale: fa fede solo il bando pubblicato dall’ateneo.</p>
   </div>
 </footer>
+<script src="data/riferimenti.js"></script>
 <script src="data/bandi.js"></script>
 <script src="app.js"></script>
 </body>

@@ -22,6 +22,7 @@ I bandi presenti su più fonti vengono uniti quando coincidono ateneo, scadenza,
 
 - **Sito**: apri `index.html` (funziona anche con doppio clic, senza server). Mostra subito la copia locale, poi carica i dati live da n8n.
 - **Aggiornare la copia locale e mandare PICA a n8n**: `node scraper/aggiorna.js --invia` (richiede Node 18+ e il token in `.env`).
+- **Aggiornare gli elenchi dei filtri** (settori concorsuali GSD, SSD e dipartimenti): `node scraper/riferimenti.js`. Fonti: cercauniversita.mur.gov.it per i settori 2024, IndicePA (open data CC BY 4.0) per i dipartimenti degli atenei statali. Cambiano di rado: basta rilanciarlo ogni qualche mese.
 - **Test dei parser**: `node scraper/test.js`
 
 ## Installare il proprio n8n
@@ -37,6 +38,7 @@ I bandi presenti su più fonti vengono uniti quando coincidono ateneo, scadenza,
 |---|---|
 | `scraper/core.js` | parser e normalizzazione: atenei, regioni, tipi, aree CUN, SSD. Gira sia in Node sia in n8n |
 | `scraper/aggiorna.js` | raccolta locale e invio di PICA |
+| `scraper/riferimenti.js` | elenchi per i filtri: GSD, SSD, dipartimenti (scrive `data/riferimenti.js`) |
 | `n8n/build-workflow.js` | genera il workflow n8n |
 | `index.html` · `style.css` · `app.js` | il sito, senza build |
 | `data/bandi.js` | copia offline dei bandi |
@@ -44,7 +46,8 @@ I bandi presenti su più fonti vengono uniti quando coincidono ateneo, scadenza,
 ## Limiti noti
 
 - Il referente (nome e cognome) di solito sta solo nel PDF del bando. Il sito lo mostra quando la fonte lo riporta, e non lo inventa.
-- Il dipartimento è noto per circa 1 bando su 5.
+- Il dipartimento è noto per circa 1 bando su 5. L'elenco ufficiale dei dipartimenti copre 44 atenei statali (IndicePA): per i non statali il menu mostra solo i dipartimenti citati nei bandi.
+- Il settore concorsuale (GSD) si ricava dal settore nuovo (es. IINF-05/A). I settori vecchi (es. SECS-P/01) non hanno ancora la tabella di conversione.
 - I bandi che stanno solo negli albi d'ateneo, fuori da MUR, PICA e bandiuniversita.it, non ci sono ancora. Per aggiungere una fonte basta una funzione `fonteX(get)` in `core.js`.
 
 Fa fede solo il bando pubblicato dall'ateneo.

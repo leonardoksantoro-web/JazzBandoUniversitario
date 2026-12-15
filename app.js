@@ -29,7 +29,22 @@ const ICONE = {
 };
 
 let BANDI = [];
-const stato = { q: '', tipi: new Set(), regione: '', ateneo: '', area: '', dip: '', ordine: 'scadenza', mostra: PASSO, aperto: '' };
+const stato = { q: '', tipi: new Set(), regione: '', ateneo: '', area: '', dip: '', gsd: '', ssd: '', ordine: 'scadenza', mostra: PASSO, aperto: '' };
+const FILTRI = ['regione', 'ateneo', 'dip', 'area', 'gsd', 'ssd'];
+
+// Elenchi ufficiali (data/riferimenti.js): settori 2024 dal MUR, dipartimenti degli atenei statali da IndicePA.
+const RIF = window.JAZZBANDO_RIF || { aree: {}, gsd: {}, ssd: {}, dipartimenti: {} };
+const GSD_DA_SSD = Object.fromEntries(Object.keys(RIF.gsd).map(g => [g.slice(3), g])); // "IINF-05" → "09/IINF-05"
+const areaDiGsd = g => RIF.aree[+g.slice(0, 2)] || '';
+const VUOTE = ['di', 'del', 'della', 'dell', 'delle', 'dei', 'degli', 'ed', 'per', 'con', 'dipartimento'];
+const paroleDip = s => norm(s).split(/[^a-z0-9]+/).filter(w => w.length > 1 && !VUOTE.includes(w));
+// Un bando è del dipartimento scelto se ne contiene il nome o tutte le sue parole significative.
+function dipCombacia(b, scelto) {
+  if (!b.dipartimento) return false;
+  if (norm(b.dipartimento).includes(norm(scelto))) return true;
+  const p = paroleDip(scelto);
+  return p.length > 0 && p.every(w => b._dipP.has(w));
+}
 
 // ---------- Dati ----------
 // Prima la copia locale (subito a schermo), poi i dati live di n8n la sostituiscono.
@@ -44,7 +59,15 @@ async function caricaLive() {
 function prepara(lista) {
   return lista
     .filter(b => b.scadenza && b.scadenza >= oggi) // gli scaduti non si mostrano mai
-    .map(b => ({ ...b, regione: b.regione || ENTI, _t: norm([b.titolo, b.ateneo, b.dipartimento, b.area, b.tipo, b.referente, (b.ssd || []).join(' '), b.descrizione].join(' ')) }));
+    .map(b => {
+      const gsd = new Set((`${b.titolo} ${b.descrizione || ''}`.match(/\b\d{2}\/[A-Z]{4}-\d{2}\b/g) || []).filter(g => RIF.gsd[g]));
+      for (const x of b.ssd || []) if (GSD_DA_SSD[x.slice(0, 7)]) gsd.add(GSD_DA_SSD[x.slice(0, 7)]);
+      const _gsd = [...gsd];
+      const area = b.area || (_gsd.length ? areaDiGsd(_gsd[0]) : null);
+      const nomi = [..._gsd.map(g => RIF.gsd[g]), ...(b.ssd || []).map(x => RIF.ssd[x] || '')];
+      return { ...b, regione: b.regione || ENTI, area, _gsd, _dipP: new Set(paroleDip(b.dipartimento)),
+        _t: norm([b.titolo, b.ateneo, b.dipartimento, area, b.tipo, b.referente, (b.ssd || []).join(' '), _gsd.join(' '), nomi.join(' '), b.descrizione].join(' ')) };
+    });
 }
 
 // ---------- Stato nell'indirizzo (link condivisibili) ----------
@@ -56,6 +79,8 @@ function leggiHash() {
   stato.ateneo = p.get('ateneo') || '';
   stato.area = p.get('area') || '';
   stato.dip = p.get('dip') || '';
+  stato.gsd = p.get('gsd') || '';
+  stato.ssd = p.get('ssd') || '';
   stato.ordine = p.get('ordine') || 'scadenza';
   stato.aperto = p.get('bando') || '';
 }
@@ -63,7 +88,7 @@ function scriviHash() {
   const p = new URLSearchParams();
   if (stato.q) p.set('q', stato.q);
   if (stato.tipi.size) p.set('tipo', [...stato.tipi].join('|'));
-  for (const k of ['regione', 'ateneo', 'area', 'dip']) if (stato[k]) p.set(k, stato[k]);
+  for (const k of FILTRI) if (stato[k]) p.set(k, stato[k]);
   if (stato.ordine !== 'scadenza') p.set('ordine', stato.ordine);
   if (stato.aperto) p.set('bando', stato.aperto);
   history.replaceState(null, '', p.toString() ? '#' + p : location.pathname + location.search);
@@ -76,7 +101,9 @@ function passa(b, salta) {
   if (salta !== 'regione' && stato.regione && b.regione !== stato.regione) return false;
   if (salta !== 'ateneo' && stato.ateneo && b.ateneo !== stato.ateneo) return false;
   if (salta !== 'area' && stato.area && b.area !== stato.area) return false;
-  if (salta !== 'dip' && stato.dip && !norm(b.dipartimento).includes(norm(stato.dip))) return false;
+  if (salta !== 'dip' && stato.dip && !dipCombacia(b, stato.dip)) return false;
+  if (salta !== 'gsd' && stato.gsd && !b._gsd.includes(stato.gsd)) return false;
+  if (salta !== 'ssd' && stato.ssd && !(b.ssd || []).includes(stato.ssd)) return false;
   return true;
 }
 const conta = (lista, k) => lista.reduce((m, b) => m.set(b[k], (m.get(b[k]) || 0) + 1), new Map());
@@ -91,18 +118,116 @@ function disegnaChip() {
 }
 
 function opzioni(sel, valori, attuale, vuoto) {
-  sel.innerHTML = `<option value="">${esc(vuoto)}</option>` + valori.map(([v, c]) => `<option value="${esc(v)}" ${v === attuale ? 'selected' : ''}>${esc(v)} (${numero(c)})</option>`).join('');
+  sel.innerHTML = `<option value="">${esc(vuoto)}</option>` + valori.map(([v, c, testo = v]) => `<option value="${esc(v)}" ${c ? '' : 'class="zero"'} ${v === attuale ? 'selected' : ''}>${esc(testo)} (${numero(c)})</option>`).join('');
+}
+
+// ---------- Menu con ricerca (combobox ARIA) ----------
+const COMBO = {};
+const mostrato = k => !stato[k] ? '' : k === 'gsd' ? `${stato.gsd} ${RIF.gsd[stato.gsd] || ''}` : k === 'ssd' ? `${stato.ssd} ${RIF.ssd[stato.ssd] || ''}` : stato[k];
+const alfabetico = (a, b) => a.localeCompare(b, 'it');
+
+function creaCombo(k, libero) {
+  const box = document.querySelector(`[data-combo="${k}"]`);
+  const input = box.querySelector('input'), lista = box.querySelector('[role=listbox]');
+  const c = COMBO[k] = { input, opzioni: [], visibili: [], attivo: -1 };
+  const segna = () => {
+    lista.querySelectorAll('[role=option]').forEach((li, i) => li.classList.toggle('attiva', i === c.attivo));
+    const li = lista.querySelector('.attiva');
+    if (li) { input.setAttribute('aria-activedescendant', li.id); li.scrollIntoView({ block: 'nearest' }); } else input.removeAttribute('aria-activedescendant');
+  };
+  const apriLista = tutte => {
+    const q = tutte ? '' : norm(input.value).trim();
+    c.visibili = c.opzioni.filter(o => !q || o._n.includes(q)).slice(0, 400);
+    c.attivo = -1;
+    lista.innerHTML = c.visibili.length
+      ? c.visibili.map((o, i) => `<li role="option" id="o-${k}-${i}" data-i="${i}" class="${o.n ? '' : 'zero'}" aria-selected="${o.v === stato[k]}"><span>${esc(o.testo)}</span><span class="n">${numero(o.n)}</span></li>`).join('')
+      : `<li class="nessuna">${libero ? 'Nessuna voce in elenco: premi Invio per cercare questo testo.' : 'Nessuna voce: prova un\u2019altra parola.'}</li>`;
+    lista.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+    segna();
+  };
+  const chiudiLista = () => { lista.hidden = true; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); };
+  const scegli = v => {
+    chiudiLista();
+    filtra(() => {
+      stato[k] = v;
+      if (k === 'ateneo') stato.dip = '';
+      if (k === 'gsd' && v && stato.ssd && !stato.ssd.startsWith(v.slice(3))) stato.ssd = '';
+      if (k === 'ssd' && v && GSD_DA_SSD[v.slice(0, 7)]) stato.gsd = GSD_DA_SSD[v.slice(0, 7)];
+    });
+    input.value = mostrato(k);
+  };
+  input.addEventListener('focus', () => { input.select(); apriLista(true); });
+  input.addEventListener('input', () => apriLista(false));
+  input.addEventListener('blur', () => { chiudiLista(); if (!input.value.trim() && stato[k]) scegli(''); else input.value = mostrato(k); });
+  input.addEventListener('keydown', e => {
+    const n = c.visibili.length;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (lista.hidden) apriLista(true);
+      if (n) { c.attivo = (c.attivo + (e.key === 'ArrowDown' ? 1 : -1) + n) % n; segna(); }
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const t = input.value.trim();
+      if (c.attivo >= 0) scegli(c.visibili[c.attivo].v);
+      else if (!t) scegli('');
+      else if (n === 1) scegli(c.visibili[0].v);
+      else if (libero) scegli(t);
+      else if (n) { c.attivo = 0; segna(); }
+    } else if (e.key === 'Escape' && !lista.hidden) {
+      e.stopPropagation();
+      chiudiLista();
+      input.value = mostrato(k);
+    }
+  });
+  lista.addEventListener('mousedown', e => { const li = e.target.closest('[data-i]'); if (li) { e.preventDefault(); scegli(c.visibili[+li.dataset.i].v); } });
+  box.querySelector('.combo-apri').addEventListener('mousedown', e => { e.preventDefault(); if (lista.hidden) { input.focus(); apriLista(true); } else chiudiLista(); });
+}
+
+function riempiCombo(k, opzioni) {
+  const c = COMBO[k];
+  c.opzioni = opzioni.map(o => ({ ...o, _n: norm(o.v + ' ' + o.testo) }));
+  if (document.activeElement !== c.input) c.input.value = mostrato(k);
 }
 
 function disegnaSelettori() {
   const reg = conta(BANDI.filter(b => passa(b, 'regione')), 'regione');
   opzioni($('#f-regione'), [...REGIONI, ENTI].filter(r => reg.get(r) || r === stato.regione).map(r => [r, reg.get(r) || 0]), stato.regione, 'Tutta Italia');
+  // Atenei: quelli con bandi e quelli noti (a zero, più chiari)
   const at = conta(BANDI.filter(b => passa(b, 'ateneo')), 'ateneo');
-  opzioni($('#f-ateneo'), [...at].sort((a, b) => a[0].localeCompare(b[0], 'it')), stato.ateneo, 'Tutti gli atenei');
+  const atenei = new Set([...BANDI.map(b => b.ateneo), ...Object.keys(RIF.dipartimenti)]);
+  riempiCombo('ateneo', [...atenei].sort(alfabetico).map(a => ({ v: a, testo: a, n: at.get(a) || 0 })));
+
+  // Dipartimenti: con un ateneo scelto, l'elenco ufficiale più quelli trovati nei bandi
+  const baseDip = BANDI.filter(b => passa(b, 'dip'));
+  let dip;
+  if (stato.ateneo) {
+    // stesso nome scritto con virgolette o maiuscole diverse = una voce sola (vince l'elenco ufficiale)
+    const nomi = new Map();
+    for (const d of [...(RIF.dipartimenti[stato.ateneo] || []), ...baseDip.map(b => b.dipartimento).filter(Boolean)]) { const k = norm(d).replace(/[^a-z0-9]/g, ''); if (!nomi.has(k)) nomi.set(k, d); }
+    dip = [...nomi.values()].sort(alfabetico).map(d => ({ v: d, testo: d, n: baseDip.filter(b => dipCombacia(b, d)).length }));
+  } else {
+    const n = conta(baseDip.filter(b => b.dipartimento), 'dipartimento');
+    dip = [...n].sort((a, b) => alfabetico(a[0], b[0])).map(([d, c]) => ({ v: d, testo: d, n: c }));
+  }
+  riempiCombo('dip', dip);
+  $('#n-dip').textContent = stato.ateneo
+    ? (RIF.dipartimenti[stato.ateneo] ? 'Elenco ufficiale IndicePA più i dipartimenti citati nei bandi.' : 'Elenco dai bandi: per questo ateneo non c\u2019è un elenco ufficiale.')
+    : 'Scegli un ateneo per vedere tutti i suoi dipartimenti.';
+
+  // Aree: tutte le 14 aree CUN, anche a zero
   const ar = conta(BANDI.filter(b => passa(b, 'area') && b.area), 'area');
-  opzioni($('#f-area'), [...ar].sort((a, b) => a[0].localeCompare(b[0], 'it')), stato.area, 'Tutte le aree');
-  $('#f-dip').value = stato.dip;
-  $('#dipartimenti').innerHTML = [...new Set(BANDI.filter(b => passa(b, 'dip') && b.dipartimento).map(b => b.dipartimento))].sort((a, b) => a.localeCompare(b, 'it')).slice(0, 400).map(d => `<option value="${esc(d)}">`).join('');
+  opzioni($('#f-area'), Object.entries(RIF.aree).map(([i, a]) => [a, ar.get(a) || 0, `${String(i).padStart(2, '0')} ${a}`]), stato.area, 'Tutte le aree');
+
+  // Settori concorsuali (GSD) e scientifici (SSD) 2024, ristretti all'area o al GSD scelti
+  const g = new Map();
+  for (const b of BANDI) if (passa(b, 'gsd')) for (const x of b._gsd) g.set(x, (g.get(x) || 0) + 1);
+  riempiCombo('gsd', Object.entries(RIF.gsd).filter(([k]) => !stato.area || areaDiGsd(k) === stato.area).map(([k, nome]) => ({ v: k, testo: `${k} ${nome}`, n: g.get(k) || 0 })));
+  const s = new Map();
+  for (const b of BANDI) if (passa(b, 'ssd')) for (const x of b.ssd || []) s.set(x, (s.get(x) || 0) + 1);
+  riempiCombo('ssd', Object.entries(RIF.ssd)
+    .filter(([k]) => stato.gsd ? k.startsWith(stato.gsd.slice(3)) : !stato.area || areaDiGsd(GSD_DA_SSD[k.slice(0, 7)] || '') === stato.area)
+    .map(([k, nome]) => ({ v: k, testo: `${k} ${nome}`, n: s.get(k) || 0 })));
   $('#ordine').value = stato.ordine;
   $('#q').value = stato.q;
 }
@@ -158,7 +283,7 @@ function disegnaElenco() {
   const attivi = [];
   if (stato.q) attivi.push(['q', `“${stato.q}”`]);
   for (const t of stato.tipi) attivi.push(['tipo:' + t, t]);
-  for (const k of ['regione', 'ateneo', 'area', 'dip']) if (stato[k]) attivi.push([k, stato[k]]);
+  for (const k of FILTRI) if (stato[k]) attivi.push([k, stato[k]]);
   $('#attivi').innerHTML = attivi.map(([k, v]) => `<button type="button" class="attivo" data-togli="${esc(k)}" aria-label="Togli filtro ${esc(v)}">${esc(v)} ${ICONE.x}</button>`).join('');
   $('#azzera').hidden = !attivi.length;
 
@@ -245,6 +370,7 @@ function chiudi() {
   document.querySelector(`.riga[data-id="${CSS.escape(id)}"]`)?.focus();
 }
 function filtra(fn) { fn(); stato.mostra = PASSO; aggiorna(); }
+function azzera() { filtra(() => { stato.q = ''; for (const k of FILTRI) stato[k] = ''; stato.tipi.clear(); }); }
 
 function eventi() {
   let t;
@@ -256,15 +382,19 @@ function eventi() {
     if (el.dataset.tipo) filtra(() => stato.tipi.has(el.dataset.tipo) ? stato.tipi.delete(el.dataset.tipo) : stato.tipi.add(el.dataset.tipo));
     else if (el.dataset.regione) filtra(() => { stato.regione = stato.regione === el.dataset.regione ? '' : el.dataset.regione; });
     else if (el.dataset.togli) filtra(() => { const k = el.dataset.togli; if (k.startsWith('tipo:')) stato.tipi.delete(k.slice(5)); else stato[k] = ''; });
-    else if ('azzera' in el.dataset || el.id === 'azzera') filtra(() => { Object.assign(stato, { q: '', regione: '', ateneo: '', area: '', dip: '' }); stato.tipi.clear(); });
+    else if ('azzera' in el.dataset || el.id === 'azzera') azzera();
     else if ('chiudi' in el.dataset) chiudi();
     else if (el.classList.contains('riga')) apri(el.dataset.id);
     else if (el.id === 'altri') { stato.mostra += PASSO; disegnaElenco(); }
     else if (el.id === 'mostra-mappa') { const m = $('#mappa-box'); const on = m.classList.toggle('aperta'); el.setAttribute('aria-expanded', on); }
   });
-  $('#azzera').addEventListener('click', () => filtra(() => { Object.assign(stato, { q: '', regione: '', ateneo: '', area: '', dip: '' }); stato.tipi.clear(); }));
-  for (const [id, k] of [['#f-regione', 'regione'], ['#f-ateneo', 'ateneo'], ['#f-area', 'area']]) $(id).addEventListener('change', e => filtra(() => { stato[k] = e.target.value; }));
-  $('#f-dip').addEventListener('change', e => filtra(() => { stato.dip = e.target.value.trim(); }));
+  $('#f-regione').addEventListener('change', e => filtra(() => { stato.regione = e.target.value; }));
+  $('#f-area').addEventListener('change', e => filtra(() => { stato.area = e.target.value; if (stato.gsd && areaDiGsd(stato.gsd) !== stato.area && stato.area) { stato.gsd = ''; stato.ssd = ''; } }));
+  $('#azzera').addEventListener('click', azzera);
+  creaCombo('ateneo', false);
+  creaCombo('dip', true);
+  creaCombo('gsd', false);
+  creaCombo('ssd', false);
   $('#ordine').addEventListener('change', e => filtra(() => { stato.ordine = e.target.value; }));
   const mappa = $('#mappa');
   const scegliRegione = p => { const r = REGIONI[+p.id.slice(1) - 1]; filtra(() => { stato.regione = stato.regione === r ? '' : r; }); };
