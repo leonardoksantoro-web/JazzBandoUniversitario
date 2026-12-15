@@ -133,7 +133,20 @@ function timbro(b) {
   const testo = g === 0 ? '<b>oggi</b>' : g === 1 ? '<b>1</b><small>giorno</small>' : `<b>${g}</b><small>giorni</small>`;
   return `<span class="timbro${g <= 7 ? ' urgente' : ''}" aria-hidden="true">${testo}<small class="data">${dataIt(b.scadenza).slice(0, 5)}</small></span>`;
 }
-const protocollo = b => `<b>${esc(b.fonte)}</b> · scheda ${esc(String(b.id).replace(/^(mur-[a-z]+|pica|bu)-/, ''))}`;
+const protocollo = b => `<b>${esc(b.fonte)}</b>, scheda ${esc(String(b.id).replace(/^(mur-[a-z]+|pica|bu)-/, ''))}`;
+// Evidenzia le parole cercate ignorando maiuscole e accenti (stessa norm della ricerca).
+function evidenzia(testo, q = stato.q) {
+  const parole = norm(q).split(/\s+/).filter(w => w.length > 1);
+  const car = [...String(testo ?? '')];
+  if (!parole.length) return esc(testo);
+  let n = ''; const pos = [];
+  car.forEach((c, i) => { for (const k of norm(c)) { n += k; pos.push(i); } });
+  const segna = car.map(() => false);
+  for (const w of parole) for (let p = n.indexOf(w); p >= 0; p = n.indexOf(w, p + w.length)) for (let j = p; j < p + w.length; j++) segna[pos[j]] = true;
+  let out = '', dentro = false;
+  car.forEach((c, i) => { if (segna[i] !== dentro) { out += dentro ? '</mark>' : '<mark>'; dentro = segna[i]; } out += esc(c); });
+  return out + (dentro ? '</mark>' : '');
+}
 const scadeTesto = b => { const g = giorni(b.scadenza); return g === 0 ? 'scade oggi' : g === 1 ? 'scade domani' : `scade tra ${g} giorni`; };
 
 function disegnaElenco() {
@@ -158,9 +171,9 @@ function disegnaElenco() {
     <li><button type="button" class="riga" data-id="${esc(b.id)}" ${b.id === stato.aperto ? 'aria-current="true"' : ''}>
       ${timbro(b)}
       <span class="riga-testo">
-        <span class="titolo">${esc(b.titolo)}<span class="vh">, ${scadeTesto(b)}, il ${dataIt(b.scadenza)}</span></span>
-        <span class="dove">${esc(b.ateneo)}${b.dipartimento ? ' · ' + esc(b.dipartimento) : ''}</span>
-        <span class="protocollo">${protocollo(b)}${b.pubblicato ? ` · <span style="white-space:nowrap">affisso il ${esc(dataIt(b.pubblicato))}</span>` : ''}</span>
+        <span class="titolo">${evidenzia(b.titolo)}<span class="vh">, ${scadeTesto(b)}, il ${dataIt(b.scadenza)}</span></span>
+        <span class="dove">${evidenzia(b.ateneo)}${b.dipartimento ? ', ' + evidenzia(b.dipartimento) : ''}</span>
+        <span class="protocollo">${protocollo(b)}${b.pubblicato ? `, <span style="white-space:nowrap">affisso il ${esc(dataIt(b.pubblicato))}</span>` : ''}</span>
         <span class="etichette"><span class="etichetta tipo">${esc(b.tipo)}</span>${b.regione !== ENTI ? `<span class="etichetta">${esc(b.regione)}</span>` : ''}${(b.ssd || []).slice(0, 2).map(s => `<span class="etichetta">${esc(s)}</span>`).join('')}</span>
       </span>
     </button></li>`).join('');
@@ -183,7 +196,7 @@ function disegnaDettaglio() {
   box.innerHTML = `
     <div class="dett-testa"><span>${protocollo(b)}</span><button type="button" class="chiudi" data-chiudi>${ICONE.chiudi} Chiudi</button></div>
     <div class="dett-corpo">
-      <h2 id="dett-titolo">${esc(b.titolo)}</h2>
+      <h2 id="dett-titolo">${evidenzia(b.titolo)}</h2>
       <div class="dett-timbro">${timbro(b)}<p><strong>${g === 0 ? 'Scade oggi' : `Scade il ${dataIt(b.scadenza)}`}${b.ora ? ' alle ' + esc(b.ora) : ''}</strong>${g > 1 ? `mancano ${g} giorni` : g === 1 ? 'manca 1 giorno' : 'ultimo giorno utile'}</p></div>
       <div class="azioni">
         ${url ? `<a class="primario" href="${esc(url)}" target="_blank" rel="noopener">Vai al bando ufficiale ${ICONE.esterno}</a>` : ''}
@@ -275,14 +288,14 @@ function quando(iso) {
   eventi();
   const mostra = (dati, nota) => {
     BANDI = prepara(dati.bandi || []);
-    $('#stato-dati').innerHTML = `<strong>${numero(BANDI.length)} bandi aperti</strong> in tutta Italia · aggiornato ${quando(dati.aggiornato)}${nota}`;
+    $('#stato-dati').innerHTML = `<strong>${numero(BANDI.length)} bandi aperti</strong> in tutta Italia, aggiornati ${quando(dati.aggiornato)}${nota}`;
     aggiorna();
   };
   const copia = window.JAZZBANDO_SNAPSHOT;
-  if (copia?.bandi?.length) mostra(copia, ' · copia locale, cerco i dati più recenti…');
+  if (copia?.bandi?.length) mostra(copia, '. Copia locale, cerco i dati più recenti…');
   try { mostra(await caricaLive(), ''); }
   catch {
-    if (copia?.bandi?.length) mostra(copia, ' · copia locale: il servizio live non risponde');
+    if (copia?.bandi?.length) mostra(copia, '. Copia locale: il servizio live non risponde');
     else {
       $('#stato-dati').textContent = 'Non riesco a caricare i bandi. Controlla la connessione e ricarica la pagina.';
       $('#elenco').innerHTML = '<li class="vuoto"><strong>Bandi non disponibili</strong>Né il servizio live né la copia locale rispondono.</li>';
