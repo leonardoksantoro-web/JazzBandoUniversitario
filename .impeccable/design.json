@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-15T00:00:00Z",
+  "title": "Design System: JazzBandoUniversitario",
+  "extensions": {
+    "colorMeta": {
+      "blu": { "role": "primary", "displayName": "Blu istituzionale", "canonical": "#0b3d6e", "tonalRamp": ["#041a30", "#072a4d", "#0b3d6e", "#2f6aa3", "#5c8dbd", "#8db1d3", "#b9cfe4", "#e6eef6"] },
+      "blu-scuro": { "role": "primary", "displayName": "Blu notte", "canonical": "#072a4d", "tonalRamp": ["#031424", "#072a4d", "#0b3d6e", "#2f6aa3", "#5c8dbd", "#8db1d3", "#b9cfe4", "#e6eef6"] },
+      "blu-medio": { "role": "primary", "displayName": "Blu medio", "canonical": "#2f6aa3", "tonalRamp": ["#072a4d", "#0b3d6e", "#2f6aa3", "#5c8dbd", "#8db1d3", "#b9cfe4", "#d7e5f3", "#f3f7fb"] },
+      "su-blu": { "role": "neutral", "displayName": "Azzurro su blu", "canonical": "#d7e5f3" },
+      "timbro": { "role": "secondary", "displayName": "Rosso timbro", "canonical": "#b3261e", "tonalRamp": ["#3d0d0a", "#6b1712", "#8f1f18", "#b3261e", "#d0514a", "#e58f8a", "#f4c9c6", "#fbeceb"] },
+      "timbro-carta": { "role": "secondary", "displayName": "Carta timbro", "canonical": "#fbeceb" },
+      "carta": { "role": "neutral", "displayName": "Carta azzurra", "canonical": "#e6eef6" },
+      "carta-2": { "role": "neutral", "displayName": "Carta chiara", "canonical": "#f3f7fb" },
+      "bianco": { "role": "neutral", "displayName": "Bianco", "canonical": "#ffffff" },
+      "inchiostro": { "role": "neutral", "displayName": "Inchiostro", "canonical": "#1d1d1b", "tonalRamp": ["#1d1d1b", "#2e2e2b", "#45453f", "#5e5e57", "#7a7a72", "#9a9a92", "#c4c4bd", "#ededea"] },
+      "grigio": { "role": "neutral", "displayName": "Grigio archivio", "canonical": "#4f5b66", "tonalRamp": ["#1e2329", "#2f3740", "#4f5b66", "#66737f", "#828e99", "#a2acb5", "#c6cdd3", "#eaedf0"] },
+      "filetto": { "role": "neutral", "displayName": "Filetto", "canonical": "#c9d6e3" },
+      "focus-su-blu": { "role": "tertiary", "displayName": "Ambra focus", "canonical": "#f0b323" },
+      "mappa-0": { "role": "neutral", "displayName": "Mappa 0 (nessun bando)", "canonical": "#dfe6ed" },
+      "mappa-1": { "role": "primary", "displayName": "Mappa 1", "canonical": "#b9cfe4" },
+      "mappa-2": { "role": "primary", "displayName": "Mappa 2", "canonical": "#8db1d3" },
+      "mappa-3": { "role": "primary", "displayName": "Mappa 3", "canonical": "#5c8dbd" },
+      "mappa-4": { "role": "primary", "displayName": "Mappa 4", "canonical": "#2f6aa3" },
+      "mappa-5": { "role": "primary", "displayName": "Mappa 5", "canonical": "#0b3d6e" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Wordmark only: JazzBando 700 + Universitario 400." },
+      "headline": { "displayName": "Headline", "purpose": "Results count, detail title, empty state; search input text." },
+      "title": { "displayName": "Title", "purpose": "Record titles, two-line clamp." },
+      "body": { "displayName": "Body", "purpose": "Base text, tabular figures, prose capped at 65ch." },
+      "body-small": { "displayName": "Body small", "purpose": "Place lines, chips, selects, detail sheet." },
+      "label": { "displayName": "Label", "purpose": "Field labels and chip-family names in blu 700; tags." },
+      "protocollo": { "displayName": "Protocollo", "purpose": "Uppercase tracked protocol line: source in bold blu, scheda number, affixing date." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "state-fast", "value": "150ms ease", "purpose": "Chip background/border/colour and map fill transitions. All transitions are removed under prefers-reduced-motion." }
+    ],
+    "focus": [
+      { "name": "focus-default", "value": "outline: 3px solid #072a4d; outline-offset: 2px; border-radius: 2px", "purpose": "Every focusable element on light surfaces." },
+      { "name": "focus-su-blu", "value": "outline-color: #f0b323", "purpose": "Inside the masthead and the detail header." },
+      { "name": "focus-mappa", "value": "stroke: #1d1d1b; stroke-width: 2.5", "purpose": "Map regions replace the outline with a heavy ink stroke." }
+    ],
+    "breakpoints": [
+      { "name": "narrow-desktop", "value": "1100px" },
+      { "name": "mobile", "value": "860px" },
+      { "name": "small", "value": "520px" },
+      { "name": "tiny", "value": "360px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "primario",
+      "description": "The single main action in the detail panel: go to the official call.",
+      "html": "<a class=\"ds-primario\" href=\"#\">Vai al bando ufficiale <svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14 4h6v6\"/><path d=\"M20 4l-9 9\"/><path d=\"M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5\"/></svg></a>",
+      "css": ".ds-primario { display: flex; justify-content: center; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: 4px; background: #0b3d6e; color: #fff; font-family: 'Titillium Web', system-ui, sans-serif; font-weight: 700; text-decoration: none; } .ds-primario:hover { background: #072a4d; } .ds-primario:focus-visible { outline: 3px solid #072a4d; outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "secondario",
+      "description": "Secondary link in the detail panel, e.g. the source record.",
+      "html": "<a class=\"ds-secondario\" href=\"#\">Scheda su MUR</a>",
+      "css": ".ds-secondario { display: flex; justify-content: center; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 1px solid #c9d6e3; border-radius: 4px; background: #fff; color: #0b3d6e; font-family: 'Titillium Web', system-ui, sans-serif; font-size: 0.9375rem; text-decoration: none; } .ds-secondario:hover { border-color: #0b3d6e; } .ds-secondario:focus-visible { outline: 3px solid #072a4d; outline-offset: 2px; }"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "cerca-input",
+      "description": "Large borderless search set on the blue masthead.",
+      "html": "<div class=\"ds-testata\"><label class=\"ds-cerca\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M20 20l-4-4\"/></svg><input type=\"search\" placeholder=\"Cerca: parola, settore (SSD), ateneo…\"></label></div>",
+      "css": ".ds-testata { background: #0b3d6e; padding: 24px 32px; } .ds-cerca { position: relative; display: block; } .ds-cerca svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #0b3d6e; pointer-events: none; } .ds-cerca input { width: 100%; height: 56px; padding: 0 16px 0 52px; border: 0; border-radius: 4px; background: #fff; color: #1d1d1b; font-family: 'Titillium Web', system-ui, sans-serif; font-size: 1.375rem; } .ds-cerca input::placeholder { color: #5f6c78; } .ds-cerca input:focus-visible { outline: 3px solid #f0b323; outline-offset: 2px; }"
+    },
+    {
+      "name": "Field Select",
+      "kind": "input",
+      "refersTo": "campo-select",
+      "description": "Labelled select in the carta filter band.",
+      "html": "<div class=\"ds-banda\"><label class=\"ds-campo\">Regione<select><option>Tutta Italia</option></select></label></div>",
+      "css": ".ds-banda { background: #e6eef6; padding: 16px; } .ds-campo { display: grid; gap: 2px; font-family: 'Titillium Web', system-ui, sans-serif; font-size: 0.8125rem; font-weight: 700; color: #0b3d6e; } .ds-campo select { height: 40px; padding: 0 12px; border: 1px solid #c9d6e3; border-radius: 4px; background: #fff; font: inherit; font-size: 0.9375rem; font-weight: 400; color: #1d1d1b; } .ds-campo select:hover { border-color: #2f6aa3; } .ds-campo select:focus-visible { outline: 3px solid #072a4d; outline-offset: 2px; }"
+    },
+    {
+      "name": "Type Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Toggle pill for a call type with its count; pressed state is solid blue.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"false\">Post-doc <span class=\"ds-n\">219</span></button><button class=\"ds-chip\" aria-pressed=\"true\">Dottorato <span class=\"ds-n\">161</span></button></div>",
+      "css": ".ds-chips { display: flex; gap: 8px; } .ds-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border: 1px solid #c9d6e3; border-radius: 999px; background: #fff; color: #1d1d1b; font-family: 'Titillium Web', system-ui, sans-serif; font-size: 0.9375rem; cursor: pointer; transition: background .15s, border-color .15s, color .15s; } .ds-chip:hover { border-color: #2f6aa3; } .ds-chip[aria-pressed='true'] { background: #0b3d6e; border-color: #0b3d6e; color: #fff; } .ds-n { color: #4f5b66; font-size: 0.8125rem; } .ds-chip[aria-pressed='true'] .ds-n { color: #d7e5f3; } .ds-chip:focus-visible { outline: 3px solid #072a4d; outline-offset: 2px; }"
+    },
+    {
+      "name": "Timbro",
+      "kind": "custom",
+      "refersTo": "timbro",
+      "description": "Signature deadline stamp: days left in a double-bordered box; red within 7 days.",
+      "html": "<div class=\"ds-timbri\"><span class=\"ds-timbro\"><b>23</b><small>giorni</small><small class=\"ds-data\">07/01</small></span><span class=\"ds-timbro ds-urgente\"><b>oggi</b><small class=\"ds-data\">15/12</small></span></div>",
+      "css": ".ds-timbri { display: flex; gap: 16px; } .ds-timbro { display: grid; place-items: center; align-content: center; width: 92px; height: 76px; border: 3px double #0b3d6e; border-radius: 3px; color: #0b3d6e; text-align: center; line-height: 1; font-family: 'Titillium Web', system-ui, sans-serif; font-variant-numeric: tabular-nums; } .ds-timbro b { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; } .ds-timbro small { font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-top: 4px; } .ds-timbro .ds-data { font-weight: 400; text-transform: none; letter-spacing: 0; margin-top: 2px; } .ds-urgente { border-color: #b3261e; color: #b3261e; background: #fbeceb; }"
+    },
+    {
+      "name": "Record Row",
+      "kind": "card",
+      "refersTo": "timbro",
+      "description": "A call in the list: timbro, title, place, protocol line, tags; ruled, never carded.",
+      "html": "<button class=\"ds-riga\"><span class=\"ds-timbro\"><b>23</b><small class=\"ds-data\">07/01</small></span><span class=\"ds-testo\"><span class=\"ds-titolo\">Assegno di ricerca – GIUR-17/A</span><span class=\"ds-dove\">Università di Salerno</span><span class=\"ds-protocollo\"><b>MUR</b> · scheda 4815 · affisso il 07/12/2026</span><span class=\"ds-etichette\"><span class=\"ds-etichetta ds-tipo\">Assegno di ricerca</span><span class=\"ds-etichetta\">Campania</span></span></span></button>",
+      "css": ".ds-riga { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 16px; width: 100%; padding: 16px 8px; border: 0; border-bottom: 1px solid #c9d6e3; background: none; text-align: left; cursor: pointer; font-family: 'Titillium Web', system-ui, sans-serif; color: #1d1d1b; font-variant-numeric: tabular-nums; } .ds-riga:hover { background: #f3f7fb; } .ds-riga:focus-visible { outline: 3px solid #072a4d; outline-offset: 2px; } .ds-riga .ds-timbro { display: grid; place-items: center; align-content: center; height: 76px; border: 3px double #0b3d6e; border-radius: 3px; color: #0b3d6e; line-height: 1; } .ds-riga .ds-timbro b { font-size: 1.75rem; } .ds-riga .ds-data { font-size: 0.6875rem; margin-top: 2px; } .ds-testo { display: grid; gap: 4px; min-width: 0; } .ds-titolo { font-size: 1.0625rem; font-weight: 700; line-height: 1.3; } .ds-dove { font-size: 0.9375rem; color: #4f5b66; } .ds-protocollo { font-size: .6875rem; color: #4f5b66; text-transform: uppercase; letter-spacing: .08em; } .ds-protocollo b { color: #0b3d6e; } .ds-etichette { display: flex; flex-wrap: wrap; gap: 6px; } .ds-etichetta { font-size: 0.8125rem; padding: 1px 8px; border-radius: 4px; background: #e6eef6; color: #072a4d; } .ds-tipo { background: #0b3d6e; color: #fff; }"
+    },
+    {
+      "name": "Detail Header",
+      "kind": "nav",
+      "refersTo": "testata",
+      "description": "Sticky blue header of the detail panel with the protocol line and the close button.",
+      "html": "<div class=\"ds-dett-testa\"><span><b>MUR</b> · scheda 319931</span><button class=\"ds-chiudi\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg> Chiudi</button></div>",
+      "css": ".ds-dett-testa { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; background: #0b3d6e; color: #fff; font-family: 'Titillium Web', system-ui, sans-serif; font-size: 0.9375rem; } .ds-chiudi { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border: 1px solid rgba(255,255,255,.5); border-radius: 4px; background: none; color: #fff; font: inherit; cursor: pointer; } .ds-chiudi:hover { background: #072a4d; } .ds-chiudi:focus-visible { outline: 3px solid #f0b323; outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Albo ufficiale",
+    "overview": "The university noticeboard made legible. Every call (bando) carries what a real albo d'ateneo carries: a source and protocol number, an affixing date, and a deadline stamp. Unlike the real thing, the list is ordered by time left. The page is a dense working tool in Operate mode, not a showcase: one solid institutional-blue masthead holding the name and the search, pale \"carta\" bands for the work zones, near-black ink on white for the records.\n\nDepth is paper, not light: 1px rules (filetti), a 2px blue underline under the results heading, flat fills. The one expressive device is the timbro, a double-bordered stamp with the days left in tabular figures, which turns red when a call closes within seven days and tilts slightly only in the detail panel. The world rejects the white-card job board with sidebar filters and the unreadable PA portal.",
+    "keyCharacteristics": [
+      "Solid institutional blue masthead; white body; azure \"carta\" bands for filters and selected states.",
+      "One type family (Titillium Web 400/700), tabular figures everywhere.",
+      "1px filetti, no shadows.",
+      "The timbro is the signature: double border, blue by default, red only for deadlines of 7 days or less.",
+      "Protocol line (source in bold blue, then scheda number and affixing date) in small tracked capitals on every record."
+    ],
+    "rules": [
+      { "name": "The Red Stamp Rule", "body": "Rosso timbro marks a deadline within 7 days and nothing else: no red buttons, red errors, or red accents.", "section": "colors" },
+      { "name": "The One Blue Rule", "body": "Every interactive emphasis is blu or a shade of it. There is no second accent hue.", "section": "colors" },
+      { "name": "The Register Rule", "body": "Numbers are always tabular (`font-variant-numeric: tabular-nums` on body). Counts, dates and days left must align.", "section": "typography" },
+      { "name": "The Two Weights Rule", "body": "Only 400 and 700 ship. Hierarchy comes from size, weight and colour, never from a third weight or a second family.", "section": "typography" },
+      { "name": "The Paper Rule", "body": "Separation uses 1px filetti or a tonal band, never a shadow or a blur.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do put every record behind a timbro, red only when 7 days or fewer remain.",
+      "Do give every record its protocol line: source in bold blu, scheda number, affixing date.",
+      "Do separate with 1px filetto rules and carta bands; keep the 2px blu rule as the one heavy line, under the results heading.",
+      "Do keep numbers tabular and type in Titillium Web 400/700 only.",
+      "Do switch the focus ring to ambra on blue surfaces, so focus stays visible there.",
+      "Do show missing data as missing (\"manca\", italic grigio), never as a guess."
+    ],
+    "donts": [
+      "Don't use rosso timbro for anything but the urgent deadline stamp.",
+      "Don't add shadows, blurs or floating cards; records are rows on paper, not white cards.",
+      "Don't move filters into a sidebar; they live in the carta band under the masthead.",
+      "Don't tilt the timbro in the list; the -2deg rotation belongs to the detail panel only."
+    ]
+  }
+}
