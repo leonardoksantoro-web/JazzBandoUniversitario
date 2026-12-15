@@ -7,7 +7,7 @@ const { raccogli } = require('./core');
 const { ALBI } = require('./albi');
 const { arricchisci, applica } = require('./arricchisci');
 // --pdf N: quanti bandi nuovi leggere dal PDF in questo giro (default 300)
-const MAX_PDF = +(process.argv[process.argv.indexOf('--pdf') + 1]) || 300;
+const MAX_PDF = process.argv.includes('--pdf') ? +process.argv[process.argv.indexOf('--pdf') + 1] : 300; // --pdf 0 = non leggere PDF
 
 // Il token sta in .env (JAZZBANDO_INGEST_TOKEN=...), mai nel codice.
 const envFile = path.join(__dirname, '..', '.env');
@@ -26,6 +26,13 @@ async function get(url, opt = {}) {
   const cache = fs.existsSync(cacheFile) ? JSON.parse(fs.readFileSync(cacheFile, 'utf8')) : {};
   const out = await raccogli(get, { cache, maxDettagli: 2000, fonti: ['MUR', 'bandiuniversita.it', 'PICA', 'Albi'], albi: ALBI });
   fs.writeFileSync(cacheFile, JSON.stringify(cache));
+  // albi Python (Scrapling): solo sul PC; un errore qui non ferma il resto
+  try {
+    const py = require('./albi-python').albiPython();
+    Object.assign(out.fonti, py.fonti);
+    const c = require('./core');
+    out.bandi = c.deduplica([...out.bandi, ...c.soloAttivi(py.bandi.map(c.bando), out.oggi)]).sort((x, y) => x.scadenza.localeCompare(y.scadenza));
+  } catch (e) { out.fonti['Albi Python'] = { ok: false, errore: String(e.message).slice(0, 200) }; }
   const letti = await arricchisci(out.bandi, { UA, max: MAX_PDF });
   applica(out.bandi, letti);
   const dir = path.join(__dirname, '..', 'data');

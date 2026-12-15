@@ -63,4 +63,8 @@ const wf = require('path').join(__dirname, '..', 'n8n', 'workflow.json');
 if (fs.existsSync(wf)) for (const n of JSON.parse(fs.readFileSync(wf, 'utf8')).nodes) {
   if (n.parameters && n.parameters.jsCode) new (require('vm').Script)('(async function(){' + n.parameters.jsCode + '\n})', { filename: n.name });
 }
+assert.strictEqual(c.tipo('Incarico di ricerca su machine learning - Tutor: Prof. Rossi'), 'Incarico di ricerca');
+assert.strictEqual(c.tipo('Bando per attività di tutorato didattico'), 'Tutorato');
+assert.strictEqual(c.tipo('Incarico di lavoro autonomo occasionale per il master in ingegneria della ricerca'), 'Collaborazione');
+assert.strictEqual(c.tipo('Incarichi di lavoro autonomo per attività di tutorato'), 'Tutorato');
 console.log('ok: tutti i controlli passati');

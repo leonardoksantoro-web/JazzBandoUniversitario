@@ -119,9 +119,11 @@ const TIPI = ['Dottorato', 'Assegno di ricerca', 'Contratto di ricerca', 'Incari
 
 // Parole chiave nel titolo. Usate quando la fonte non dà già un tipo affidabile.
 const PAROLE_TIPO = [
+  // "incarico di lavoro autonomo ... master/ricerca" è una collaborazione, salvo che sia per tutorato o didattica
+  [/lavoro autonomo(?!.*(tutor|didatti|insegnament|docenza))/, 'Collaborazione'],
   [/ammissione (ai|al) (corso|corsi|percors|master)(?!.*dottorat)/, 'Ammissione a corsi'],
   [/premi[oa]? (di|per) (laurea|studio|tesi)|\bpremi\b|erasmus|global intensives|mobilita (internazionale|studentesca|erasmus)|contribut[oi] .{0,40}student|voucher|sussidi|associazioni studentesche|call for (students|ideas)|students and staff|call for staff|ka171|mobilita per studio|contribuzione delle|accordi internazionali|progetti .{0,40}(student[ie]|dalle studentesse)/, 'Premi e mobilità per studenti'],
-  [/tutor/, 'Tutorato'],
+  [/tutor(?!\s*:|\s+(?:prof|dott|scientific))/, 'Tutorato'], // "Tutor: Prof. X" è il supervisore, non un bando di tutorato
   [/didattica integrativa|attivita integrative|didattiche integrative|integrativ[ae] (alla|della|di) didattica/, 'Didattica integrativa'],
   [/insegnament|docenza|affidament|attivita didattica|attivita didattiche|didattica curricolare|contratt[oi] di (insegnamento|docenza)|\bart\.? ?23\b/, 'Docenza a contratto'],
   // "incarichi di insegnamento nei percorsi di formazione iniziale" è docenza: i percorsi abilitanti vengono dopo

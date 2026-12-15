@@ -1,6 +1,6 @@
 // Legge il bando (pagina e PDF) quando la scheda non basta: tipo "Altro" o nessun settore (SSD).
 // Ricava tipo, settori, dipartimento e area dal testo. Il PDF si legge in memoria con anydoc e non si archivia.
-// PDF scansionati: OCR con Firecrawl Parse (anydoc, ocr 'hosted'), gratuito senza account; FIRECRAWL_API_KEY alza i limiti.
+// PDF scansionati: OCR con Firecrawl Parse (anydoc, ocr 'hosted') finché ci sono crediti (FIRECRAWL_API_KEY), poi RapidOCR locale via uv.
 // I risultati restano in scraper/.cache-pdf.json: ogni bando si legge una volta sola.
 const fs = require('fs');
 const path = require('path');
@@ -67,20 +67,60 @@ function estrai(b, testo) {
   };
 }
 
-// OCR uno alla volta: il servizio gratuito ha limiti di frequenza.
+// OCR locale (lento, gratis, offline): RapidOCR via uv sulle prime 3 pagine, un solo lotto per giro.
+const OCR_PY = `
+import sys, json, base64, pymupdf
+from rapidocr_onnxruntime import RapidOCR
+ocr = RapidOCR()
+for riga in sys.stdin:
+    j = json.loads(riga)
+    testo = []
+    try:
+        doc = pymupdf.open(stream=base64.b64decode(j["pdf"]), filetype="pdf")
+        for p in doc.pages(0, min(3, doc.page_count)):
+            res, _ = ocr(p.get_pixmap(dpi=150).tobytes("png"))
+            testo += [r[1] for r in (res or [])]
+    except Exception:
+        testo = []
+    print(json.dumps({"id": j["id"], "testo": "\\n".join(testo)}), flush=True)
+`;
+function ocrLocale(lotto) {
+  if (!lotto.length) return {};
+  const input = lotto.map(x => JSON.stringify({ id: x.id, pdf: x.buf.toString('base64') })).join('\n') + '\n';
+  const r = require('child_process').spawnSync('uv', ['run', '--no-project', '--quiet', '--with', 'pymupdf', '--with', 'rapidocr-onnxruntime', 'python', '-c', OCR_PY], { input, maxBuffer: 200e6, timeout: 90 * 60000 });
+  if (r.error || r.status !== 0) { console.error('OCR locale non riuscito:', (r.error?.message || r.stderr?.toString() || '').slice(0, 300)); return {}; }
+  const out = {};
+  for (const riga of r.stdout.toString('utf8').split('\n')) if (riga.trim()) { try { const j = JSON.parse(riga); if (j.testo) out[j.id] = j.testo; } catch { /* avvisi di python */ } }
+  return out;
+}
+
+// Crediti Firecrawl rimasti: senza chiave o senza risposta si passa all'OCR locale.
+async function creditiFirecrawl() {
+  const k = process.env.FIRECRAWL_API_KEY;
+  if (!k) return 0;
+  try {
+    const r = await fetch('https://api.firecrawl.dev/v2/team/credit-usage', { headers: { Authorization: 'Bearer ' + k }, signal: AbortSignal.timeout(15000) });
+    const j = await r.json();
+    return Number(j?.data?.remainingCredits ?? j?.data?.remaining_credits ?? 0);
+  } catch { return 0; }
+}
+
+// OCR: prima Firecrawl Parse (veloce) finché ci sono crediti, poi RapidOCR locale per il resto.
 async function ocr(lotto) {
   const out = {};
-  for (let i = 0, attese = 0; i < lotto.length; i++) {
+  let firecrawl = (await creditiFirecrawl()) > 0;
+  console.log('OCR: crediti Firecrawl ' + (firecrawl ? 'disponibili' : 'finiti o assenti, uso l\'OCR locale'));
+  for (let i = 0, attese = 0; firecrawl && i < lotto.length; i++) {
     const x = lotto[i];
     try { out[x.id] = await anydoc.toMarkdownBytes(x.buf, null, { ocr: 'hosted' }); }
     catch (e) {
       // limite al minuto del piano gratuito (10 richieste): aspetta e riprova lo stesso PDF
       if (/req\/min/i.test(e.message) && attese++ < 20) { await new Promise(r => setTimeout(r, 61000)); i--; continue; }
-      console.error('OCR non riuscito', x.id, e.code, String(e.message).slice(0, 120));
-      if (/limit|credits/i.test(e.message)) break; // limite gratuito raggiunto: le altre scansioni al prossimo giro
+      console.error('OCR Firecrawl non riuscito', x.id, e.code, String(e.message).slice(0, 120));
+      if (/limit|credits/i.test(e.message)) firecrawl = false; // crediti finiti: il resto va all'OCR locale
     }
   }
-  return out;
+  return { ...out, ...ocrLocale(lotto.filter(x => !(x.id in out))) };
 }
 
 async function arricchisci(bandi, { UA, max = 300, paralleli = 4 } = {}) {
@@ -117,4 +157,4 @@ function applica(bandi, cache) {
   return bandi;
 }
 
-module.exports = { arricchisci, applica, linkPdf, estrai };
+module.exports = { arricchisci, applica, linkPdf, estrai, creditiFirecrawl };

@@ -1,6 +1,9 @@
-// Prova un albo d'ateneo: node scraper/prova-albo.js <slug>
+// Prova un albo d'ateneo: node scraper/prova-albo.js <slug> (JS in scraper/albi/ o Python in scraper/albi-py/)
 // Scarica davvero, normalizza con core.bando() e stampa un riassunto. Non scrive niente.
 const { ALBI } = require('./albi');
+const { albiPython } = require('./albi-python');
+const fs = require('fs');
+const path = require('path');
 const { bando, soloAttivi, oggiRoma, TIPI } = require('./core');
 const UA = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 JazzBandoUniversitario', 'Accept-Language': 'it-IT,it;q=0.9' };
 async function get(url, opt = {}) {
@@ -10,11 +13,18 @@ async function get(url, opt = {}) {
 }
 (async () => {
   const slug = process.argv[2];
-  const albo = ALBI.find(a => a.slug === slug);
-  if (!albo) throw new Error('albo non trovato: ' + slug + ' (ci sono: ' + ALBI.map(a => a.slug).join(', ') + ')');
+  let albo = ALBI.find(a => a.slug === slug);
   const oggi = oggiRoma();
   const t0 = Date.now();
-  const grezzi = await albo.raccogli(get, oggi);
+  let grezzi;
+  if (albo) grezzi = await albo.raccogli(get, oggi);
+  else if (fs.existsSync(path.join(__dirname, 'albi-py', slug + '.py'))) {
+    const r = albiPython([slug]);
+    const st = r.fonti['Albo ' + slug];
+    if (!st || !st.ok) throw new Error('albo Python fallito: ' + JSON.stringify(st));
+    grezzi = r.bandi;
+    albo = { ente: (grezzi[0] && grezzi[0].ente) || slug };
+  } else throw new Error('albo non trovato: ' + slug);
   const bandi = soloAttivi(grezzi.map(bando), oggi);
   const ids = new Set(bandi.map(b => b.id));
   if (ids.size !== bandi.length) throw new Error('id duplicati');

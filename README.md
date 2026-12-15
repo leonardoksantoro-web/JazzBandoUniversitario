@@ -15,6 +15,7 @@ script locale (PICA, albi bloccati) ┘   + copia offline in data/bandi.js
 | [Portale bandi MUR](https://bandi.mur.gov.it) | dottorati, assegni, contratti e incarichi di ricerca, post-doc, RTT/RTD, professori, tecnologi | n8n legge gli elenchi dei bandi aperti e la scheda di ogni bando nuovo |
 | [PICA Cineca](https://pica.cineca.it) | i bandi di circa 70 atenei, compresi tutorato, didattica e personale tecnico-amministrativo | script locale: PICA blocca gli IP dei server |
 | [bandiuniversita.it](https://www.bandiuniversita.it) | gli incarichi non pubblicati sul MUR, segnalati a mano | API REST di WordPress |
+| Albi d'ateneo in Python (`scraper/albi-py/`) | 59 atenei in più (Nord, Centro, Sud, isole), letti con [Scrapling](https://github.com/D4Vinci/Scrapling) | solo dal PC: `aggiorna.js` li lancia con `uv` e li manda a n8n con `--invia` |
 | Albi d'ateneo (`scraper/albi/`) | tutorato, didattica integrativa, docenza a contratto, borse, collaborazioni pubblicati solo sul sito dell'ateneo. Oggi 14 atenei: Bologna, Padova, Milano, Milano-Bicocca, Politecnico di Milano, Sapienza, Tor Vergata, Federico II, Palermo, Torino, Politecnico di Torino, Firenze, Pisa, Genova | un file per ateneo; n8n li legge tutti, lo script locale manda quelli che bloccano gli IP dei server (oggi Milano e Milano-Bicocca) |
 
 I bandi presenti su più fonti vengono uniti quando coincidono ateneo, scadenza, tipo e settori.
@@ -25,6 +26,7 @@ I bandi presenti su più fonti vengono uniti quando coincidono ateneo, scadenza,
 - **Aggiornare la copia locale e mandare PICA a n8n**: `node scraper/aggiorna.js --invia` (richiede Node 18+ e il token in `.env`).
 - **Aggiornare gli elenchi dei filtri** (settori concorsuali GSD, SSD e dipartimenti): `node scraper/riferimenti.js`. Fonti: cercauniversita.mur.gov.it per i settori 2024, IndicePA (open data CC BY 4.0) per i dipartimenti degli atenei statali. Cambiano di rado: basta rilanciarlo ogni qualche mese.
 - **Leggere i PDF dei bandi** senza tipo o senza settore: `aggiorna.js` apre il PDF (o la pagina del bando e il suo primo allegato) in memoria, senza salvarlo, e lo converte in testo con [anydoc](https://github.com/firecrawl/anydoc) di Firecrawl. Se è una scansione, l'OCR passa da Firecrawl Parse (`ocr: 'hosted'`, gratuito senza account; con `FIRECRAWL_API_KEY` i limiti sono più alti), al massimo 60 per giro. Ne ricava tipo, SSD, dipartimento e area, mai sovrascrivendo i dati già noti. `--pdf N` limita i bandi letti per giro (default 300); le letture restano in `scraper/.cache-pdf.json` e con `--invia` vanno anche a n8n. Prima volta: `npm install`.
+- **Albi Python**: `uv run --no-project --with "scrapling[fetchers]" --with tzdata python scraper/albi-py/run.py [slug ...]` stampa i bandi in JSON; `node scraper/prova-albo.js <slug>` prova un albo JS o Python. Formato di un albo nella docstring di `run.py`. Gli atenei con captcha o anti-bot sono in `atenei-captcha.md`: le protezioni non si aggirano.
 - **Test dei parser**: `node scraper/test.js`
 
 ## Installare il proprio n8n
@@ -52,7 +54,7 @@ I bandi presenti su più fonti vengono uniti quando coincidono ateneo, scadenza,
 - Il referente (nome e cognome) di solito sta solo nel PDF del bando. Il sito lo mostra quando la fonte lo riporta, e non lo inventa.
 - Il dipartimento è noto per circa 1 bando su 5. L'elenco ufficiale dei dipartimenti copre 44 atenei statali (IndicePA): per i non statali il menu mostra solo i dipartimenti citati nei bandi.
 - Il settore concorsuale (GSD) si ricava dal settore nuovo (es. IINF-05/A). I settori vecchi (es. SECS-P/01) si convertono nei nuovi con `scraper/ssd-2015-2024.json`, ricavata dalla tabella di conversione pubblicata da Ca' Foscari e controllata sull'elenco MUR: un settore vecchio diviso in più nuovi compare sotto tutti.
-- Gli albi coprono 14 atenei. Bari è escluso: il sito ha una protezione anti-bot (captcha). Per aggiungere un ateneo basta un file in `scraper/albi/` (formato nel file `index.js`) e la prova `node scraper/prova-albo.js <slug>`.
+- Gli albi coprono 73 atenei (14 in JavaScript, 59 in Python). Quelli esclusi e il motivo sono in `atenei-captcha.md`. Per aggiungere un ateneo basta un file in `scraper/albi/` (formato nel file `index.js`) e la prova `node scraper/prova-albo.js <slug>`.
 - Per Padova, Politecnico di Milano, Firenze e Palermo la scadenza è la fine della pubblicazione all'albo: nelle verifiche coincideva con quella del bando, ma fa fede il PDF.
 - Gli albi bloccati dal server (Milano, Milano-Bicocca) e PICA si aggiornano solo quando gira `node scraper/aggiorna.js --invia`.
 

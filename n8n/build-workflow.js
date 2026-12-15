@@ -23,7 +23,9 @@ sd.cache = sd.cache || {};
 const r = await raccogli(get, { fonti: ['MUR', 'bandiuniversita.it', 'Albi'], cache: sd.cache, maxDettagli: 350, albi: ALBI });
 const pica = soloAttivi(sd.pica || [], r.oggi);
 const falliti = Object.entries(r.fonti).filter(([k, v]) => k.startsWith('Albo ') && !v.ok).map(([k]) => 'albo-' + k.slice(5) + '-');
-const daPC = soloAttivi(sd.albiLocali || [], r.oggi).filter(b => falliti.some(p => b.id.startsWith(p)));
+// dal PC entrano gli albi falliti sul server e quelli che il server non ha (albi Python con Scrapling)
+sd.albiServer = ALBI.map(a => 'albo-' + a.slug + '-');
+const daPC = soloAttivi(sd.albiLocali || [], r.oggi).filter(b => falliti.some(p => b.id.startsWith(p)) || !sd.albiServer.some(p => b.id.startsWith(p)));
 const bandi = deduplica([...r.bandi, ...pica, ...daPC]).sort((a, b) => a.scadenza.localeCompare(b.scadenza));
 const vivi = new Set(r.bandi.map(b => b.id));
 for (const k of Object.keys(sd.cache)) if (!vivi.has(k)) delete sd.cache[k];
@@ -63,7 +65,7 @@ if (albi) {
   sd.albiLocali = pica;
   sd.albiAggiornato = new Date().toISOString();
   const falliti = Object.entries(sd.fonti || {}).filter(([k, v]) => k.startsWith('Albo ') && !v.ok).map(([k]) => 'albo-' + k.slice(5) + '-');
-  const daPC = pica.filter(b => falliti.some(p => b.id.startsWith(p)));
+  const daPC = pica.filter(b => falliti.some(p => b.id.startsWith(p)) || !(sd.albiServer || []).some(p => b.id.startsWith(p)));
   sd.bandi = [...(sd.bandi || []).filter(b => !daPC.some(x => x.id === b.id)), ...daPC].sort((a, b) => a.scadenza.localeCompare(b.scadenza));
   return [{ json: { ok: true, ricevuti: body.bandi.length, salvati: daPC.length } }];
 }
