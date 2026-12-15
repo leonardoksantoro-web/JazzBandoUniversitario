@@ -1,0 +1,291 @@
+// JazzBandoUniversitario · interfaccia. Nessuna dipendenza.
+// Dati: webhook n8n (sempre aggiornato); se non risponde, la copia locale data/bandi.js.
+const FONTE_LIVE = 'https://n8n.srv1645737.hstgr.cloud/webhook/jazzbando';
+const REGIONI = ['Piemonte', "Valle d'Aosta", 'Lombardia', 'Trentino-Alto Adige', 'Veneto', 'Friuli-Venezia Giulia', 'Liguria', 'Emilia-Romagna', 'Toscana', 'Umbria', 'Marche', 'Lazio', 'Abruzzo', 'Molise', 'Campania', 'Puglia', 'Basilicata', 'Calabria', 'Sicilia', 'Sardegna'];
+const ENTI = 'Enti di ricerca e AFAM';
+const FAMIGLIE = [
+  ['Dottorato', ['Dottorato']],
+  ['Ricerca', ['Post-doc', 'Contratto di ricerca', 'Incarico di ricerca', 'Assegno di ricerca', 'Borsa di ricerca']],
+  ['Ruolo', ['Ricercatore (RTT/RTD)', 'Professore', 'Tecnologo']],
+  ['Didattica', ['Docenza a contratto', 'Didattica integrativa', 'Tutorato']],
+  ['Altri', ['Collaborazione', 'Personale tecnico-amministrativo', 'Tirocinio', 'Ammissione a corsi', 'Altro']],
+];
+const PASSO = 50;
+// Spostamenti (px della mappa) dove il centro del riquadro cade fuori dalla regione.
+const CENTRI = { Campania: [-8, 6], Puglia: [10, -12], Calabria: [6, 10], Lazio: [-6, 0], Liguria: [0, -10], Toscana: [-6, 0], Friuli: [0, 0], 'Emilia-Romagna': [0, -4], Sicilia: [8, 6], Marche: [4, 0] };
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const linkSicuro = u => /^https?:\/\//i.test(u || '') ? u : null;
+const oggi = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome' }).format(new Date());
+const giorni = d => Math.round((Date.parse(d) - Date.parse(oggi)) / 86400000);
+const dataIt = d => d ? d.split('-').reverse().join('/') : '';
+const numero = n => n.toLocaleString('it-IT');
+const ICONE = {
+  esterno: '<svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+  chiudi: '<svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  x: '<svg class="icona" viewBox="0 0 24 24" aria-hidden="true" style="width:.9em;height:.9em"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+};
+
+let BANDI = [];
+const stato = { q: '', tipi: new Set(), regione: '', ateneo: '', area: '', dip: '', ordine: 'scadenza', mostra: PASSO, aperto: '' };
+
+// ---------- Dati ----------
+// Prima la copia locale (subito a schermo), poi i dati live di n8n la sostituiscono.
+async function caricaLive() {
+  const r = await fetch(FONTE_LIVE, { signal: AbortSignal.timeout(15000) });
+  if (!r.ok) throw new Error(r.status);
+  const j = await r.json();
+  if (!Array.isArray(j.bandi) || !j.bandi.length) throw new Error('vuoto');
+  return j;
+}
+
+function prepara(lista) {
+  return lista
+    .filter(b => b.scadenza && b.scadenza >= oggi) // gli scaduti non si mostrano mai
+    .map(b => ({ ...b, regione: b.regione || ENTI, _t: norm([b.titolo, b.ateneo, b.dipartimento, b.area, b.tipo, b.referente, (b.ssd || []).join(' '), b.descrizione].join(' ')) }));
+}
+
+// ---------- Stato nell'indirizzo (link condivisibili) ----------
+function leggiHash() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  stato.q = p.get('q') || '';
+  stato.tipi = new Set((p.get('tipo') || '').split('|').filter(Boolean));
+  stato.regione = p.get('regione') || '';
+  stato.ateneo = p.get('ateneo') || '';
+  stato.area = p.get('area') || '';
+  stato.dip = p.get('dip') || '';
+  stato.ordine = p.get('ordine') || 'scadenza';
+  stato.aperto = p.get('bando') || '';
+}
+function scriviHash() {
+  const p = new URLSearchParams();
+  if (stato.q) p.set('q', stato.q);
+  if (stato.tipi.size) p.set('tipo', [...stato.tipi].join('|'));
+  for (const k of ['regione', 'ateneo', 'area', 'dip']) if (stato[k]) p.set(k, stato[k]);
+  if (stato.ordine !== 'scadenza') p.set('ordine', stato.ordine);
+  if (stato.aperto) p.set('bando', stato.aperto);
+  history.replaceState(null, '', p.toString() ? '#' + p : location.pathname + location.search);
+}
+
+// ---------- Filtri ----------
+function passa(b, salta) {
+  if (salta !== 'q' && stato.q) { const parole = norm(stato.q).split(/\s+/).filter(Boolean); if (!parole.every(w => b._t.includes(w))) return false; }
+  if (salta !== 'tipi' && stato.tipi.size && !stato.tipi.has(b.tipo)) return false;
+  if (salta !== 'regione' && stato.regione && b.regione !== stato.regione) return false;
+  if (salta !== 'ateneo' && stato.ateneo && b.ateneo !== stato.ateneo) return false;
+  if (salta !== 'area' && stato.area && b.area !== stato.area) return false;
+  if (salta !== 'dip' && stato.dip && !norm(b.dipartimento).includes(norm(stato.dip))) return false;
+  return true;
+}
+const conta = (lista, k) => lista.reduce((m, b) => m.set(b[k], (m.get(b[k]) || 0) + 1), new Map());
+
+// ---------- Disegno ----------
+function disegnaChip() {
+  const n = conta(BANDI.filter(b => passa(b, 'tipi')), 'tipo');
+  $('#famiglie').innerHTML = FAMIGLIE.map(([fam, tipi]) => `
+    <div class="famiglia" role="group" aria-label="${esc(fam)}"><span class="famiglia-nome">${esc(fam)}</span>
+    ${tipi.map(t => { const c = n.get(t) || 0; const on = stato.tipi.has(t); return `<button type="button" class="chip" data-tipo="${esc(t)}" aria-pressed="${on}" ${!c && !on ? 'disabled' : ''}>${esc(t)} <span class="n">${numero(c)}</span></button>`; }).join('')}
+    </div>`).join('');
+}
+
+function opzioni(sel, valori, attuale, vuoto) {
+  sel.innerHTML = `<option value="">${esc(vuoto)}</option>` + valori.map(([v, c]) => `<option value="${esc(v)}" ${v === attuale ? 'selected' : ''}>${esc(v)} (${numero(c)})</option>`).join('');
+}
+
+function disegnaSelettori() {
+  const reg = conta(BANDI.filter(b => passa(b, 'regione')), 'regione');
+  opzioni($('#f-regione'), [...REGIONI, ENTI].filter(r => reg.get(r) || r === stato.regione).map(r => [r, reg.get(r) || 0]), stato.regione, 'Tutta Italia');
+  const at = conta(BANDI.filter(b => passa(b, 'ateneo')), 'ateneo');
+  opzioni($('#f-ateneo'), [...at].sort((a, b) => a[0].localeCompare(b[0], 'it')), stato.ateneo, 'Tutti gli atenei');
+  const ar = conta(BANDI.filter(b => passa(b, 'area') && b.area), 'area');
+  opzioni($('#f-area'), [...ar].sort((a, b) => a[0].localeCompare(b[0], 'it')), stato.area, 'Tutte le aree');
+  $('#f-dip').value = stato.dip;
+  $('#dipartimenti').innerHTML = [...new Set(BANDI.filter(b => passa(b, 'dip') && b.dipartimento).map(b => b.dipartimento))].sort((a, b) => a.localeCompare(b, 'it')).slice(0, 400).map(d => `<option value="${esc(d)}">`).join('');
+  $('#ordine').value = stato.ordine;
+  $('#q').value = stato.q;
+}
+
+function disegnaMappa() {
+  const n = conta(BANDI.filter(b => passa(b, 'regione')), 'regione');
+  const max = Math.max(1, ...REGIONI.map(r => n.get(r) || 0));
+  REGIONI.forEach((r, i) => {
+    const p = document.getElementById('r' + (i + 1));
+    if (!p) return;
+    const c = n.get(r) || 0;
+    p.dataset.l = c ? Math.max(1, Math.ceil(5 * Math.sqrt(c / max))) : 0;
+    p.classList.toggle('scelta', stato.regione === r);
+    p.setAttribute('aria-pressed', stato.regione === r);
+    p.setAttribute('aria-label', `${r}: ${numero(c)} bandi`);
+    p.querySelector('title').textContent = `${r}: ${numero(c)} bandi`;
+    let t = document.getElementById('c' + (i + 1));
+    if (!t) { const bb = p.getBBox(); t = document.createElementNS('http://www.w3.org/2000/svg', 'text'); t.id = 'c' + (i + 1); t.setAttribute('class', 'conta'); t.setAttribute('aria-hidden', 'true'); t.setAttribute('x', bb.x + bb.width / 2 + (CENTRI[r]?.[0] || 0)); t.setAttribute('y', bb.y + bb.height / 2 + 5 + (CENTRI[r]?.[1] || 0)); p.parentNode.append(t); }
+    t.textContent = c ? numero(c) : '';
+    t.dataset.l = p.dataset.l;
+  });
+  const e = n.get(ENTI) || 0;
+  $('#enti').innerHTML = e ? `<button type="button" class="chip" data-regione="${esc(ENTI)}" aria-pressed="${stato.regione === ENTI}">${ENTI} <span class="n">${numero(e)}</span></button>` : '';
+}
+
+function timbro(b) {
+  const g = giorni(b.scadenza);
+  const testo = g === 0 ? '<b>oggi</b>' : g === 1 ? '<b>1</b><small>giorno</small>' : `<b>${g}</b><small>giorni</small>`;
+  return `<span class="timbro${g <= 7 ? ' urgente' : ''}" aria-hidden="true">${testo}<small class="data">${dataIt(b.scadenza).slice(0, 5)}</small></span>`;
+}
+const protocollo = b => `<b>${esc(b.fonte)}</b> · scheda ${esc(String(b.id).replace(/^(mur-[a-z]+|pica|bu)-/, ''))}`;
+const scadeTesto = b => { const g = giorni(b.scadenza); return g === 0 ? 'scade oggi' : g === 1 ? 'scade domani' : `scade tra ${g} giorni`; };
+
+function disegnaElenco() {
+  const lista = BANDI.filter(b => passa(b));
+  if (stato.ordine === 'pubblicato') lista.sort((a, b) => (b.pubblicato || '').localeCompare(a.pubblicato || '') || a.scadenza.localeCompare(b.scadenza));
+  else lista.sort((a, b) => a.scadenza.localeCompare(b.scadenza) || (a.ora || '').localeCompare(b.ora || ''));
+  $('#conteggio').textContent = lista.length === 1 ? '1 bando aperto' : `${numero(lista.length)} bandi aperti`;
+
+  const attivi = [];
+  if (stato.q) attivi.push(['q', `“${stato.q}”`]);
+  for (const t of stato.tipi) attivi.push(['tipo:' + t, t]);
+  for (const k of ['regione', 'ateneo', 'area', 'dip']) if (stato[k]) attivi.push([k, stato[k]]);
+  $('#attivi').innerHTML = attivi.map(([k, v]) => `<button type="button" class="attivo" data-togli="${esc(k)}" aria-label="Togli filtro ${esc(v)}">${esc(v)} ${ICONE.x}</button>`).join('');
+  $('#azzera').hidden = !attivi.length;
+
+  if (!lista.length) {
+    $('#elenco').innerHTML = `<li class="vuoto"><strong>Nessun bando aperto con questi filtri</strong>Prova a togliere un filtro o a cercare una parola più generale.<br><button type="button" class="altri" data-azzera>Azzera i filtri</button></li>`;
+    $('#altri').hidden = true;
+    return;
+  }
+  $('#elenco').innerHTML = lista.slice(0, stato.mostra).map(b => `
+    <li><button type="button" class="riga" data-id="${esc(b.id)}" ${b.id === stato.aperto ? 'aria-current="true"' : ''}>
+      ${timbro(b)}
+      <span class="riga-testo">
+        <span class="titolo">${esc(b.titolo)}<span class="vh">, ${scadeTesto(b)}, il ${dataIt(b.scadenza)}</span></span>
+        <span class="dove">${esc(b.ateneo)}${b.dipartimento ? ' · ' + esc(b.dipartimento) : ''}</span>
+        <span class="protocollo">${protocollo(b)}${b.pubblicato ? ' · affisso il ' + esc(dataIt(b.pubblicato)) : ''}</span>
+        <span class="etichette"><span class="etichetta tipo">${esc(b.tipo)}</span>${b.regione !== ENTI ? `<span class="etichetta">${esc(b.regione)}</span>` : ''}${(b.ssd || []).slice(0, 2).map(s => `<span class="etichetta">${esc(s)}</span>`).join('')}</span>
+      </span>
+    </button></li>`).join('');
+  const restano = lista.length - stato.mostra;
+  $('#altri').hidden = restano <= 0;
+  $('#altri').textContent = `Mostra altri ${numero(Math.min(PASSO, restano))} (ne restano ${numero(restano)})`;
+}
+
+function campo(nome, valore, mancante = 'non indicato dalla fonte: vedi il bando') {
+  return `<dt>${esc(nome)}</dt><dd>${valore ? valore : `<span class="manca">${esc(mancante)}</span>`}</dd>`;
+}
+
+function disegnaDettaglio() {
+  const box = $('#dettaglio');
+  const b = BANDI.find(x => x.id === stato.aperto);
+  if (!b) { box.hidden = true; return; }
+  const url = linkSicuro(b.url);
+  const fonte = linkSicuro(b.urlFonte);
+  const g = giorni(b.scadenza);
+  box.innerHTML = `
+    <div class="dett-testa"><span>${protocollo(b)}</span><button type="button" class="chiudi" data-chiudi>${ICONE.chiudi} Chiudi</button></div>
+    <div class="dett-corpo">
+      <h2 id="dett-titolo">${esc(b.titolo)}</h2>
+      <div class="dett-timbro">${timbro(b)}<p><strong>${g === 0 ? 'Scade oggi' : `Scade il ${dataIt(b.scadenza)}`}${b.ora ? ' alle ' + esc(b.ora) : ''}</strong>${g > 1 ? `mancano ${g} giorni` : g === 1 ? 'manca 1 giorno' : 'ultimo giorno utile'}</p></div>
+      <div class="azioni">
+        ${url ? `<a class="primario" href="${esc(url)}" target="_blank" rel="noopener">Vai al bando ufficiale ${ICONE.esterno}</a>` : ''}
+        ${fonte && fonte !== url ? `<a class="secondario" href="${esc(fonte)}" target="_blank" rel="noopener">Scheda su ${esc(b.fonte)} ${ICONE.esterno}</a>` : ''}
+        ${(b.altriLink || []).filter(l => linkSicuro(l.url)).map(l => `<a class="secondario" href="${esc(l.url)}" target="_blank" rel="noopener">Anche su ${esc(l.fonte)} ${ICONE.esterno}</a>`).join('')}
+      </div>
+      <dl class="scheda">
+        ${campo('Tipo', esc(b.tipo))}
+        ${campo('Ateneo', esc(b.ateneo))}
+        ${campo('Dipartimento', esc(b.dipartimento))}
+        ${campo('Regione', esc(b.regione))}
+        ${campo('Area', esc(b.area))}
+        ${campo('Settori (SSD)', esc((b.ssd || []).join(', ')))}
+        ${campo('Referente', esc(b.referente), 'di solito è nel PDF del bando')}
+        ${campo('Contatto', b.contatto ? `<a href="mailto:${esc(b.contatto)}">${esc(b.contatto)}</a>` : '')}
+        ${campo('Pubblicato', esc(dataIt(b.pubblicato)))}
+        ${campo('Posti', b.posti ? esc(b.posti) : '')}
+      </dl>
+      ${b.descrizione ? `<p class="descrizione">${esc(b.descrizione)}</p>` : ''}
+      <p class="nota">Fa fede solo il bando ufficiale: controlla requisiti e modalità di domanda sul documento dell'ateneo.</p>
+    </div>`;
+  box.hidden = false;
+  box.setAttribute('aria-labelledby', 'dett-titolo');
+  box.scrollTop = 0;
+}
+
+function aggiorna({ elenco = true } = {}) {
+  scriviHash();
+  disegnaChip();
+  disegnaSelettori();
+  disegnaMappa();
+  if (elenco) disegnaElenco();
+  disegnaDettaglio();
+}
+
+// ---------- Eventi ----------
+function apri(id) {
+  stato.aperto = id;
+  aggiorna();
+  $('#dettaglio .chiudi')?.focus();
+}
+function chiudi() {
+  const id = stato.aperto;
+  stato.aperto = '';
+  aggiorna();
+  document.querySelector(`.riga[data-id="${CSS.escape(id)}"]`)?.focus();
+}
+function filtra(fn) { fn(); stato.mostra = PASSO; aggiorna(); }
+
+function eventi() {
+  let t;
+  $('#q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => filtra(() => { stato.q = e.target.value.trim(); }), 180); });
+  $('#cerca').addEventListener('submit', e => e.preventDefault());
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-tipo],[data-regione],[data-togli],[data-azzera],[data-chiudi],.riga,#altri,#mostra-mappa');
+    if (!el) return;
+    if (el.dataset.tipo) filtra(() => stato.tipi.has(el.dataset.tipo) ? stato.tipi.delete(el.dataset.tipo) : stato.tipi.add(el.dataset.tipo));
+    else if (el.dataset.regione) filtra(() => { stato.regione = stato.regione === el.dataset.regione ? '' : el.dataset.regione; });
+    else if (el.dataset.togli) filtra(() => { const k = el.dataset.togli; if (k.startsWith('tipo:')) stato.tipi.delete(k.slice(5)); else stato[k] = ''; });
+    else if ('azzera' in el.dataset || el.id === 'azzera') filtra(() => { Object.assign(stato, { q: '', regione: '', ateneo: '', area: '', dip: '' }); stato.tipi.clear(); });
+    else if ('chiudi' in el.dataset) chiudi();
+    else if (el.classList.contains('riga')) apri(el.dataset.id);
+    else if (el.id === 'altri') { stato.mostra += PASSO; disegnaElenco(); }
+    else if (el.id === 'mostra-mappa') { const m = $('#mappa-box'); const on = m.classList.toggle('aperta'); el.setAttribute('aria-expanded', on); }
+  });
+  $('#azzera').addEventListener('click', () => filtra(() => { Object.assign(stato, { q: '', regione: '', ateneo: '', area: '', dip: '' }); stato.tipi.clear(); }));
+  for (const [id, k] of [['#f-regione', 'regione'], ['#f-ateneo', 'ateneo'], ['#f-area', 'area']]) $(id).addEventListener('change', e => filtra(() => { stato[k] = e.target.value; }));
+  $('#f-dip').addEventListener('change', e => filtra(() => { stato.dip = e.target.value.trim(); }));
+  $('#ordine').addEventListener('change', e => filtra(() => { stato.ordine = e.target.value; }));
+  const mappa = $('#mappa');
+  const scegliRegione = p => { const r = REGIONI[+p.id.slice(1) - 1]; filtra(() => { stato.regione = stato.regione === r ? '' : r; }); };
+  mappa.addEventListener('click', e => { const p = e.target.closest('path[id]'); if (p) scegliRegione(p); });
+  mappa.addEventListener('keydown', e => { const p = e.target.closest('path[id]'); if (p && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); scegliRegione(p); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && stato.aperto) chiudi(); });
+  window.addEventListener('hashchange', () => { leggiHash(); aggiorna(); });
+}
+
+function quando(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  const g = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome' }).format(d);
+  const ora = d.toLocaleTimeString('it-IT', { timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit' });
+  return g === oggi ? `oggi alle ${ora}` : `il ${dataIt(g)} alle ${ora}`;
+}
+
+(async () => {
+  for (const p of document.querySelectorAll('#mappa path[id]')) { p.setAttribute('tabindex', '0'); p.setAttribute('role', 'button'); p.append(document.createElementNS('http://www.w3.org/2000/svg', 'title')); }
+  leggiHash();
+  eventi();
+  const mostra = (dati, nota) => {
+    BANDI = prepara(dati.bandi || []);
+    $('#stato-dati').innerHTML = `<strong>${numero(BANDI.length)} bandi aperti</strong> in tutta Italia · aggiornato ${quando(dati.aggiornato)}${nota}`;
+    aggiorna();
+  };
+  const copia = window.JAZZBANDO_SNAPSHOT;
+  if (copia?.bandi?.length) mostra(copia, ' · copia locale, cerco i dati più recenti…');
+  try { mostra(await caricaLive(), ''); }
+  catch {
+    if (copia?.bandi?.length) mostra(copia, ' · copia locale: il servizio live non risponde');
+    else {
+      $('#stato-dati').textContent = 'Non riesco a caricare i bandi. Controlla la connessione e ricarica la pagina.';
+      $('#elenco').innerHTML = '<li class="vuoto"><strong>Bandi non disponibili</strong>Né il servizio live né la copia locale rispondono.</li>';
+    }
+  }
+})();

@@ -1,0 +1,45 @@
+// Controlli dei parser: node scraper/test.js
+const assert = require('assert');
+const c = require('./core');
+
+assert.deepStrictEqual(c.ateneo('Univ. MILANO-BICOCCA'), { ateneo: 'Università di Milano-Bicocca', regione: 'Lombardia' });
+assert.strictEqual(c.ateneo('PIEMONTE ORIENTALE').regione, 'Piemonte');
+assert.strictEqual(c.ateneo('Politecnico MILANO').ateneo, 'Politecnico di Milano');
+assert.strictEqual(c.ateneo('ROMA &quot;La Sapienza&quot;').ateneo, 'Sapienza Università di Roma');
+assert.strictEqual(c.ateneo('Univ. CAMPANIA - “L. VANVITELLI”').regione, 'Campania');
+assert.strictEqual(c.ateneo('Univ.Stran.REGGIO C.').regione, 'Calabria');
+assert.strictEqual(c.ateneo('unibo').ateneo, 'Università di Bologna');
+assert.strictEqual(c.ateneo('CNR - Istituto Nanoscienze').regione, null);
+
+assert.strictEqual(c.tipo('Incarico di tutor d’aula per il corso di perfezionamento'), 'Tutorato');
+assert.strictEqual(c.tipo('Affidamento di insegnamento a contratto art. 23'), 'Docenza a contratto');
+assert.strictEqual(c.tipo('INCARICO POST-DOC EX ART. 22-BIS L. 240/10'), 'Post-doc');
+assert.strictEqual(c.tipo('1 posto da ricercatore a tempo determinato in Tenure Track'), 'Ricercatore (RTT/RTD)');
+assert.strictEqual(c.tipo('Progetto qualsiasi', 'Dottorato'), 'Dottorato');
+
+assert.deepStrictEqual(c.settori('SSD IINF-05/A - GSD 09/IINF-05 e FIS/06 e SECS-P/01'), ['IINF-05/A', 'FIS/06', 'SECS-P/01']);
+assert.strictEqual(c.area('GSD 09/IINF-05', ['IINF-05/A']), "Ingegneria industriale e dell'informazione");
+assert.strictEqual(c.area('', ['M-PED/01']), 'Scienze storiche, filosofiche, pedagogiche e psicologiche');
+assert.strictEqual(c.dipartimento('INCARICO POST-DOC – Dipartimento Informatica - Scienza e Ingegneria - SSD IINF-05/A'), 'Dipartimento Informatica');
+assert.strictEqual(c.dipartimento('CONTRATTO DI RICERCA - DIPARTIMENTO DI FILOLOGIA CLASSICA E ITALIANISTICA - SSD INFO-01/A'), 'DIPARTIMENTO DI FILOLOGIA CLASSICA E ITALIANISTICA');
+
+const lista = '<em class="aperto"> scade il 02/02/2027 - alle ore 12:00</em><br /><strong>Univ. BOLZANO</strong><br />Titolo: <a href="/incarichipostdoc.php/public/fellowship/id_fellow/318150">Processi agentici</a><br /><strong>S.S.D. Informatica INFO-01/A</strong><br />Numero posti: 1 </p>';
+const [m] = c.parseListaMUR(lista, 'incarichipostdoc.php/public/cercaFellowship', 'Post-doc');
+assert.strictEqual(m.id, 'mur-incarichipostdoc-318150');
+assert.strictEqual(m.scadenza, '2027-02-02');
+assert.strictEqual(m.posti, 1);
+assert.deepStrictEqual(m.ssd, ['INFO-01/A']);
+
+const pica = '<a href="/unibo/incarichipd2026-94/" class="card"><div class="card_info"><h1 class="search_title">POST-DOC – Dipartimento di Architettura - SSD CEAR-08/D</h1><div class="default_call-data"><span><i class="glyphicon glyphicon-time"></i> 15-12-2026 10:00</span><span><i class="glyphicon glyphicon-time"></i> 29-12-2026 12:00</span><span><i class="glyphicon glyphicon-th" aria-hidden="true"></i> Incarichi post-doc</span></div></div></a><a href="/unibo/x/" class="card scaduto"><h1 class="search_title">vecchio</h1></a>';
+const p = c.parsePICA(pica, 'unibo');
+assert.strictEqual(p.length, 1);
+assert.strictEqual(p[0].scadenza, '2026-12-29');
+assert.strictEqual(p[0].pubblicato, '2026-12-15');
+assert.strictEqual(p[0].tipo, 'Post-doc');
+
+// Scaduti fuori: il 14 dicembre sparisce il 15.
+assert.deepStrictEqual(c.soloAttivi([{ scadenza: '2026-12-14' }, { scadenza: '2026-12-15' }], '2026-12-15'), [{ scadenza: '2026-12-15' }]);
+
+assert.strictEqual(c.bando({titolo:'x', ente:'unibo', dipartimento:'DIPARTIMENTO DI CHIMICA E BIOLOGIA', scadenza:'2027-01-01'}).dipartimento, 'Dipartimento di Chimica e Biologia');
+assert.strictEqual(c.bando({titolo:'CONCORSO A N. 1 CONTRATTO DI RICERCA, SSD IINF-05/A, DIPARTIMENTO DI COMPUTING', ente:'unibo', scadenza:'2027-01-01'}).titolo, 'Concorso a n. 1 contratto di ricerca, SSD IINF-05/A, dipartimento di computing');
+console.log('ok: tutti i controlli passati');

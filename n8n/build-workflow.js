@@ -1,0 +1,85 @@
+// Genera n8n/workflow.json dal codice dello scraper: node n8n/build-workflow.js
+// Il workflow si importa in qualsiasi n8n (Import from file). Poi: credenziale Header Auth sui due webhook protetti.
+const fs = require('fs');
+const path = require('path');
+
+const core = fs.readFileSync(path.join(__dirname, '..', 'scraper', 'core.js'), 'utf8');
+const CRED = process.env.JAZZBANDO_CRED_ID ? { httpHeaderAuth: { id: process.env.JAZZBANDO_CRED_ID, name: 'brain-jazzbando-ingest' } } : undefined;
+
+const raccogliCode = `// Why Code: parsing HTML di tre fonti, dettagli in cache tra un giro e l'altro (static data), nessun nodo lo copre.
+${core}
+// ---- n8n: raccolta (pianificata o su richiesta) ----
+const sd = $getWorkflowStaticData('global');
+const UA = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 JazzBandoUniversitario', 'Accept-Language': 'it-IT,it;q=0.9' };
+const get = url => this.helpers.httpRequest({ url, headers: UA, timeout: 60000 });
+sd.cache = sd.cache || {};
+// PICA blocca gli IP dei server: lo raccoglie lo script locale e lo manda al webhook di ingest.
+const r = await raccogli(get, { fonti: ['MUR', 'bandiuniversita.it'], cache: sd.cache, maxDettagli: 350 });
+const pica = soloAttivi(sd.pica || [], r.oggi);
+const bandi = deduplica([...r.bandi, ...pica]).sort((a, b) => a.scadenza.localeCompare(b.scadenza));
+const vivi = new Set(r.bandi.map(b => b.id));
+for (const k of Object.keys(sd.cache)) if (!vivi.has(k)) delete sd.cache[k];
+const fonti = { ...r.fonti, PICA: { ok: pica.length > 0, bandi: pica.length, ricevuto: sd.picaAggiornato || null } };
+if (bandi.length) { sd.bandi = bandi; sd.aggiornato = r.aggiornato; sd.fonti = fonti; }
+return [{ json: { aggiornato: r.aggiornato, totale: bandi.length, fonti } }];`;
+
+const leggiCode = `// Why Code: legge lo static data del workflow, che nessun nodo espone.
+const sd = $getWorkflowStaticData('global');
+const oggi = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome' }).format(new Date());
+const bandi = (sd.bandi || []).filter(b => b.scadenza >= oggi);
+return [{ json: { aggiornato: sd.aggiornato || null, oggi, fonti: sd.fonti || {}, totale: bandi.length, bandi } }];`;
+
+const ingestCode = `// Why Code: valida il payload esterno e lo scrive nello static data.
+const sd = $getWorkflowStaticData('global');
+const body = $json.body || {};
+if (body.fonte !== 'PICA' || !Array.isArray(body.bandi)) return [{ json: { ok: false, errore: 'formato non valido' } }];
+const S = (v, n) => typeof v === 'string' ? v.slice(0, n) : null;
+const validi = body.bandi.slice(0, 5000).filter(b => b && typeof b.id === 'string' && b.id.startsWith('pica-') && /^\\d{4}-\\d{2}-\\d{2}$/.test(b.scadenza) && typeof b.url === 'string' && b.url.startsWith('https://pica.cineca.it/'));
+const pica = validi.map(b => ({ id: S(b.id, 200), fonte: 'PICA', titolo: S(b.titolo, 600), tipo: S(b.tipo, 60), ateneo: S(b.ateneo, 120), regione: S(b.regione, 40), dipartimento: S(b.dipartimento, 160), area: S(b.area, 120), ssd: Array.isArray(b.ssd) ? b.ssd.filter(x => typeof x === 'string').slice(0, 10).map(x => x.slice(0, 20)) : [], scadenza: b.scadenza, ora: S(b.ora, 5), pubblicato: S(b.pubblicato, 10), posti: Number.isFinite(b.posti) ? b.posti : null, referente: S(b.referente, 80), contatto: S(b.contatto, 120), descrizione: S(b.descrizione, 700), url: b.url, urlFonte: b.url }));
+sd.pica = pica;
+sd.picaAggiornato = new Date().toISOString();
+sd.fonti = { ...(sd.fonti || {}), PICA: { ok: pica.length > 0, bandi: pica.length, ricevuto: sd.picaAggiornato } };
+// shortcut: i PICA entrano subito nell'elenco, la deduplica con il MUR avviene al prossimo giro pianificato.
+sd.bandi = [...(sd.bandi || []).filter(b => b.fonte !== 'PICA'), ...pica].sort((a, b) => a.scadenza.localeCompare(b.scadenza));
+return [{ json: { ok: true, ricevuti: body.bandi.length, salvati: pica.length } }];`;
+
+const auth = CRED ? { authentication: 'headerAuth' } : {};
+const wh = (id, name, method, p, mode, pos, protetto) => ({
+  id, name, type: 'n8n-nodes-base.webhook', typeVersion: 2, position: pos,
+  parameters: { httpMethod: method, path: p, responseMode: mode, ...(protetto ? auth : {}), options: { allowedOrigins: '*' } },
+  ...(protetto && CRED ? { credentials: CRED } : {}),
+});
+const code = (id, name, js, pos) => ({ id, name, type: 'n8n-nodes-base.code', typeVersion: 2, position: pos, parameters: { jsCode: js } });
+const risposta = (id, name, pos, cache) => ({
+  id, name, type: 'n8n-nodes-base.respondToWebhook', typeVersion: 1.1, position: pos,
+  parameters: { respondWith: 'firstIncomingItem', options: { responseHeaders: { entries: [{ name: 'Access-Control-Allow-Origin', value: '*' }, { name: 'Cache-Control', value: cache }] } } },
+});
+
+const workflow = {
+  name: 'JazzBando · raccogli e servi i bandi universitari',
+  nodes: [
+    { id: 'sched', name: 'Ogni 3 ore', type: 'n8n-nodes-base.scheduleTrigger', typeVersion: 1.2, position: [0, 0], parameters: { rule: { interval: [{ field: 'hours', hoursInterval: 3 }] } } },
+    wh('wh-agg', 'Webhook aggiorna', 'GET', 'jazzbando-aggiorna', 'onReceived', [0, 180], true),
+    code('c-racc', 'Raccogli bandi', raccogliCode, [260, 80]),
+    wh('wh-get', 'Webhook bandi', 'GET', 'jazzbando', 'responseNode', [0, 400], false),
+    code('c-leggi', 'Leggi bandi attivi', leggiCode, [260, 400]),
+    risposta('r-get', 'Rispondi bandi', [520, 400], 'public, max-age=300'),
+    wh('wh-ing', 'Webhook ingest PICA', 'POST', 'jazzbando-ingest', 'responseNode', [0, 620], true),
+    code('c-ing', 'Salva PICA', ingestCode, [260, 620]),
+    risposta('r-ing', 'Rispondi ingest', [520, 620], 'no-store'),
+  ],
+  connections: {
+    'Ogni 3 ore': { main: [[{ node: 'Raccogli bandi', type: 'main', index: 0 }]] },
+    'Webhook aggiorna': { main: [[{ node: 'Raccogli bandi', type: 'main', index: 0 }]] },
+    'Webhook bandi': { main: [[{ node: 'Leggi bandi attivi', type: 'main', index: 0 }]] },
+    'Leggi bandi attivi': { main: [[{ node: 'Rispondi bandi', type: 'main', index: 0 }]] },
+    'Webhook ingest PICA': { main: [[{ node: 'Salva PICA', type: 'main', index: 0 }]] },
+    'Salva PICA': { main: [[{ node: 'Rispondi ingest', type: 'main', index: 0 }]] },
+  },
+  // Le risposte GET pesano ~1,5 MB: non salvare le esecuzioni riuscite, solo gli errori.
+  settings: { executionOrder: 'v1', timezone: 'Europe/Rome', saveDataSuccessExecution: 'none', saveDataErrorExecution: 'all', saveManualExecutions: false },
+};
+
+const out = path.join(__dirname, 'workflow.json');
+fs.writeFileSync(out, JSON.stringify(workflow, null, 2));
+console.log('scritto', out, Math.round(fs.statSync(out).size / 1024) + ' KB');

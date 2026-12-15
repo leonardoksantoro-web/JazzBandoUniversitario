@@ -1,0 +1,6 @@
+.env
+scraper/.cache-dettagli.json
+node_modules/
+.impeccable/questions/
+.impeccable/review/
+.impeccable/mocks/

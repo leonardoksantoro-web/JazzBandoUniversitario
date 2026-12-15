@@ -1,0 +1,50 @@
+{
+  "title": "JazzBandoUniversitario · registro più sicuro",
+  "question": "Tre direzioni familiari e lo standard della categoria. Scegline una.",
+  "options": [
+    {
+      "id": "noorda",
+      "kind": "grounded",
+      "label": "Segnaletica metropolitana",
+      "lineage": "Segnaletica della Metropolitana Milanese (Noorda/Unimark, 1964): fascia di colore, caratteri grotteschi chiari, pittogrammi",
+      "thesis": "Orientarsi tra mille bandi come in una stazione della metro: ogni tipo di contratto ha la sua linea colorata, sempre la stessa.",
+      "palette": ["#ffffff", "#1a1a1a", "#d7261e", "#1f5fa8", "#2e8b57", "#f0b323"],
+      "materials": ["fascia segnaletica", "grotesk chiaro", "pastiglie di colore per tipo"],
+      "viewport": "Fascia rossa in alto con nome e ricerca. Sotto, i filtri a pastiglie colorate, una per tipo di contratto. La lista è una tabella pulita in cui ogni riga ha la pastiglia della sua linea e i giorni rimasti in grande. A destra la mappa d'Italia, con le regioni grigie che si scuriscono per numero di bandi.",
+      "risk": "Familiare e ordinato. Se i colori per tipo diventano troppi (16 tipi), la legenda si confonde: va raggruppata in 5 famiglie."
+    },
+    {
+      "id": "atlante",
+      "kind": "grounded",
+      "label": "Atlante stradale",
+      "lineage": "Carte e atlanti del Touring Club Italiano: tinte regionali tenui, indice dei nomi, riquadri a griglia",
+      "thesis": "La mappa comanda: l'Italia a tinte tenui è il filtro principale, e l'elenco è l'indice dei nomi dell'atlante.",
+      "palette": ["#f7f4ec", "#2d3a2e", "#c8553d", "#7fa37a", "#e9d9a6"],
+      "materials": ["tinte regionali", "indice dei nomi", "filetti cartografici"],
+      "viewport": "La mappa grande a sinistra (40%) con le regioni tinte per densità. A destra l'indice dei bandi ordinato per scadenza, con i filtri in alto.",
+      "risk": "Su mobile la mappa occupa spazio prezioso. E la palette tenue rischia di scivolare nella solita estetica crema."
+    },
+    {
+      "id": "albo",
+      "kind": "grounded",
+      "label": "Albo ufficiale",
+      "lineage": "Albi d'ateneo e Gazzetta Ufficiale, serie Concorsi: blu istituzionale, numero di protocollo, timbro della scadenza",
+      "thesis": "Ufficiale e affidabile: ogni bando ha il suo numero e il suo timbro di scadenza, come nell'albo, ma finalmente leggibile.",
+      "palette": ["#ffffff", "#0b3d6e", "#e6eef6", "#b3261e", "#1d1d1b"],
+      "materials": ["blu istituzionale", "timbro della scadenza", "protocollo"],
+      "viewport": "Testata blu istituzionale, ricerca e filtri su una riga, lista dei bandi con il timbro della scadenza a sinistra. Mappa in un pannello comprimibile.",
+      "risk": "È il più vicino ai portali della PA: credibile, ma rischia di sembrare un altro sito ministeriale."
+    }
+  ],
+  "reroll": { "registers": ["safer", "bolder"] },
+  "canon": true,
+  "canonCard": {
+    "kind": "canon",
+    "label": "Lo standard della categoria",
+    "thesis": "Un portale lavoro accademico come EURAXESS, Academic Positions o Indeed, fatto alla perfezione.",
+    "palette": ["#ffffff", "#111827", "#2563eb"],
+    "materials": ["griglia pulita", "card bianche"],
+    "viewport": "Filtri nella barra laterale sinistra, card dei bandi al centro, la mappa in una scheda separata.",
+    "risk": "Indistinguibile da qualsiasi job board."
+  }
+}

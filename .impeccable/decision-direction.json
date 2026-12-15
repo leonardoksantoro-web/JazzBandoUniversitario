@@ -1,0 +1,118 @@
+{
+  "title": "JazzBandoUniversitario · scegli il mondo visivo",
+  "question": "Il tiro ha assegnato il Tabellone partenze. Tienilo, prendi un'alternativa o ritira.",
+  "options": [
+    {
+      "id": "assigned",
+      "kind": "assigned",
+      "label": "Tabellone partenze",
+      "kicker": "THE ROLL",
+      "lineage": "Tabellone arrivi e partenze delle stazioni italiane (Solari, poi LED)",
+      "thesis": "Ogni bando è un treno in partenza: l'orario è la scadenza, il binario è la regione, chi arriva tardi lo perde.",
+      "palette": ["#0b1f3a", "#f2c230", "#f4f1e8", "#e2473b", "#5aa7e0"],
+      "materials": ["tabellone a palette", "giallo segnaletico su blu notte", "cifre tabulari"],
+      "viewport": "Barra di ricerca e filtri standard in alto (tipo, regione, area). Sotto, la lista dei bandi come righe del tabellone, con le colonne SCADE / TRA / ATENEO / TIPO / REGIONE e le cifre della scadenza in giallo a palette. A destra la mappa d'Italia, con le regioni colorate per densità di bandi. Il dettaglio si apre in un pannello laterale.",
+      "risk": "Se le palette diventano animazione decorativa scade nel costume. Il movimento a palette va solo sulle cifre dei giorni rimasti, una volta, al caricamento.",
+      "raised": [
+        { "from": "challenger-transit", "raise": "Un solo inchiostro brucia più forte: il giallo è riservato ai giorni mancanti e al bando selezionato, mai alla decorazione." },
+        { "from": "challenger-console", "raise": "I pannelli si separano con giunte da un pixel, senza ombre. La lista, la mappa e il dettaglio restano fissi e cambia solo il contenuto." },
+        { "from": "challenger-folio", "raise": "Scala fissa e confrontabile: la barra del tempo rimasto ha lo stesso metro (60 giorni) su ogni riga." }
+      ]
+    },
+    {
+      "id": "model-pick",
+      "kind": "pick",
+      "label": "Schedario di biblioteca",
+      "kicker": "IMPECCABLE’S PICK",
+      "lineage": "Cataloghi a schede delle biblioteche universitarie, collocazione per settore",
+      "thesis": "Il settore scientifico (SSD) è la collocazione: ogni bando è una scheda catalografica, archiviata nel cassetto della sua area.",
+      "palette": ["#efe7d6", "#2b2a26", "#8a2b2b", "#3f6f5a"],
+      "materials": ["cartoncino", "inchiostro da timbro", "linguette dei cassetti"],
+      "viewport": "Le 14 aree CUN come linguette dei cassetti, il bando come scheda con la collocazione SSD in alto a destra e la scadenza timbrata.",
+      "risk": "È il mondo più familiare per l'accademia: carta crema e accademico rischiano di diventare la solita estetica 'libro'."
+    },
+    {
+      "id": "challenger-transit",
+      "kind": "challenger",
+      "catalogId": "wayfinding-cartography-signage-midnight-transit-diagram",
+      "label": "Mappa metro notturna",
+      "verdict": "declined",
+      "lineage": "diagrammi di rete metropolitana in smalto",
+      "palette": ["#13204a", "#e2473b", "#2f6fd6", "#f2b233", "#3fa46a"],
+      "materials": ["smalto", "linee a 45°"],
+      "case": "La fusione funziona male: l'Italia dei bandi è geografica, non schematica. Le linee per tipo confondono più del filtro.",
+      "kept": "Un solo inchiostro brucia più forte, sulla selezione."
+    },
+    {
+      "id": "challenger-console",
+      "kind": "challenger",
+      "catalogId": "digital-design-canon-dark-first-developer-console",
+      "label": "Console scura",
+      "verdict": "declined",
+      "lineage": "console per sviluppatori",
+      "palette": ["#1c1e22", "#9aa3ad", "#7cc4a0"],
+      "materials": ["grafite", "giunte da un pixel"],
+      "case": "Il pubblico non si riconosce in una console: è il travestimento di uno strumento.",
+      "kept": "Giunte da un pixel al posto delle ombre, pannelli persistenti."
+    },
+    {
+      "id": "challenger-folio",
+      "kind": "challenger",
+      "catalogId": "editorial-sequence-montage-botanical-folio-season",
+      "label": "Folio botanico",
+      "verdict": "declined",
+      "lineage": "tavole botaniche in sequenza",
+      "palette": ["#f3ecdc", "#3e6b3a", "#c0392b"],
+      "materials": ["tavole", "filetti seppia"],
+      "case": "Non c'entra con chi cerca un contratto.",
+      "kept": "La stessa scala su ogni tavola, quindi tempi confrontabili."
+    },
+    {
+      "id": "challenger-orienteering",
+      "kind": "challenger",
+      "catalogId": "notation-diagram-systems-orienteering-map",
+      "label": "Mappa da orienteering",
+      "verdict": "declined",
+      "lineage": "cartografia ISOM",
+      "palette": ["#ffffff", "#f6d34a", "#8a5a2b", "#a23ea8"],
+      "materials": ["curve di livello", "viola del percorso"],
+      "case": "Mappa sì, ma la grammatica del terreno non porta informazione sui bandi.",
+      "kept": "Il colore della selezione è riservato e non si usa altrove."
+    },
+    {
+      "id": "challenger-specimen",
+      "kind": "challenger",
+      "catalogId": "variable-font-specimen",
+      "label": "Specimen tipografico",
+      "verdict": "declined",
+      "lineage": "specimen di fonderia",
+      "palette": ["#fafafa", "#111111", "#ff4d00"],
+      "materials": ["glifi"],
+      "case": "Nessun legame con il pubblico né con il compito.",
+      "kept": "La gerarchia per solo contrasto di scala."
+    },
+    {
+      "id": "challenger-ticket",
+      "kind": "challenger",
+      "catalogId": "vernacular-ephemera-jet-age-ticket-wallet",
+      "label": "Portabiglietti aereo",
+      "verdict": "declined",
+      "lineage": "biglietti a ricalco anni '60",
+      "palette": ["#1b2a52", "#d33a2c", "#ffffff"],
+      "materials": ["carta carbone", "timbri"],
+      "case": "Il timbro VOID contraddice la regola: gli scaduti spariscono, non si annullano.",
+      "kept": "Lo stato si stampa sulla riga (per esempio SCADE OGGI)."
+    }
+  ],
+  "reroll": { "registers": ["safer", "bolder"] },
+  "canon": true,
+  "canonCard": {
+    "kind": "canon",
+    "label": "Lo standard della categoria",
+    "thesis": "Un portale lavoro pulito, fatto alla perfezione.",
+    "palette": ["#ffffff", "#111827", "#2563eb"],
+    "materials": ["griglia pulita", "card bianche"],
+    "viewport": "Filtri nella barra laterale, card dei bandi, la mappa in una scheda.",
+    "risk": "Indistinguibile da qualsiasi job board."
+  }
+}
