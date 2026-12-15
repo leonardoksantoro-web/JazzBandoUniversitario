@@ -21,9 +21,10 @@ I bandi presenti su più fonti vengono uniti quando coincidono ateneo, scadenza,
 
 ## Usarlo
 
-- **Sito**: apri `index.html` (funziona anche con doppio clic, senza server). Mostra subito la copia locale, poi carica i dati live da n8n.
+- **Sito**: online su https://leonardoksantoro-web.github.io/JazzBandoUniversitario/, oppure apri `index.html` (funziona anche con doppio clic, senza server). Mostra subito la copia locale, poi carica i dati live da n8n.
 - **Aggiornare la copia locale e mandare PICA a n8n**: `node scraper/aggiorna.js --invia` (richiede Node 18+ e il token in `.env`).
 - **Aggiornare gli elenchi dei filtri** (settori concorsuali GSD, SSD e dipartimenti): `node scraper/riferimenti.js`. Fonti: cercauniversita.mur.gov.it per i settori 2024, IndicePA (open data CC BY 4.0) per i dipartimenti degli atenei statali. Cambiano di rado: basta rilanciarlo ogni qualche mese.
+- **Leggere i PDF dei bandi** senza tipo o senza settore: `aggiorna.js` apre il PDF (o la pagina del bando e il suo primo allegato) in memoria, senza salvarlo, e lo converte in testo con [anydoc](https://github.com/firecrawl/anydoc) di Firecrawl. Se è una scansione, l'OCR passa da Firecrawl Parse (`ocr: 'hosted'`, gratuito senza account; con `FIRECRAWL_API_KEY` i limiti sono più alti), al massimo 60 per giro. Ne ricava tipo, SSD, dipartimento e area, mai sovrascrivendo i dati già noti. `--pdf N` limita i bandi letti per giro (default 300); le letture restano in `scraper/.cache-pdf.json` e con `--invia` vanno anche a n8n. Prima volta: `npm install`.
 - **Test dei parser**: `node scraper/test.js`
 
 ## Installare il proprio n8n
@@ -39,6 +40,8 @@ I bandi presenti su più fonti vengono uniti quando coincidono ateneo, scadenza,
 |---|---|
 | `scraper/core.js` | parser e normalizzazione: atenei, regioni, tipi, aree CUN, SSD. Gira sia in Node sia in n8n |
 | `scraper/aggiorna.js` | raccolta locale e invio di PICA |
+| `scraper/arricchisci.js` | lettura dei PDF (testo e OCR) per i bandi senza tipo o settore |
+| `scraper/ssd-2015-2024.json` | conversione dei settori vecchi (2015) nei nuovi (2024) |
 | `scraper/riferimenti.js` | elenchi per i filtri: GSD, SSD, dipartimenti (scrive `data/riferimenti.js`) |
 | `n8n/build-workflow.js` | genera il workflow n8n |
 | `index.html` · `style.css` · `app.js` | il sito, senza build |
@@ -48,9 +51,13 @@ I bandi presenti su più fonti vengono uniti quando coincidono ateneo, scadenza,
 
 - Il referente (nome e cognome) di solito sta solo nel PDF del bando. Il sito lo mostra quando la fonte lo riporta, e non lo inventa.
 - Il dipartimento è noto per circa 1 bando su 5. L'elenco ufficiale dei dipartimenti copre 44 atenei statali (IndicePA): per i non statali il menu mostra solo i dipartimenti citati nei bandi.
-- Il settore concorsuale (GSD) si ricava dal settore nuovo (es. IINF-05/A). I settori vecchi (es. SECS-P/01) non hanno ancora la tabella di conversione.
+- Il settore concorsuale (GSD) si ricava dal settore nuovo (es. IINF-05/A). I settori vecchi (es. SECS-P/01) si convertono nei nuovi con `scraper/ssd-2015-2024.json`, ricavata dalla tabella di conversione pubblicata da Ca' Foscari e controllata sull'elenco MUR: un settore vecchio diviso in più nuovi compare sotto tutti.
 - Gli albi coprono 14 atenei. Bari è escluso: il sito ha una protezione anti-bot (captcha). Per aggiungere un ateneo basta un file in `scraper/albi/` (formato nel file `index.js`) e la prova `node scraper/prova-albo.js <slug>`.
 - Per Padova, Politecnico di Milano, Firenze e Palermo la scadenza è la fine della pubblicazione all'albo: nelle verifiche coincideva con quella del bando, ma fa fede il PDF.
 - Gli albi bloccati dal server (Milano, Milano-Bicocca) e PICA si aggiornano solo quando gira `node scraper/aggiorna.js --invia`.
 
 Fa fede solo il bando pubblicato dall'ateneo.
+
+## Licenza e fonti
+
+Codice con licenza MIT (vedi `LICENSE`). Elenco dei dipartimenti da IndicePA (AgID), licenza CC BY 4.0. Settori GSD e SSD dal MUR (cercauniversita.mur.gov.it). Sito pubblicato con GitHub Pages: https://leonardoksantoro-web.github.io/JazzBandoUniversitario/

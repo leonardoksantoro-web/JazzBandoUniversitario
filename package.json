@@ -1,0 +1,13 @@
+{
+  "name": "jazzbandouniversitario",
+  "version": "1.0.0",
+  "description": "Bandi aperti delle università italiane in un solo posto",
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "commonjs",
+  "dependencies": {
+    "@firecrawl/anydoc": "^0.2.5"
+  },
+  "private": true
+}

@@ -8,7 +8,7 @@ const FAMIGLIE = [
   ['Ricerca', ['Post-doc', 'Contratto di ricerca', 'Incarico di ricerca', 'Assegno di ricerca', 'Borsa di ricerca']],
   ['Ruolo', ['Ricercatore (RTT/RTD)', 'Professore', 'Tecnologo']],
   ['Didattica', ['Docenza a contratto', 'Didattica integrativa', 'Tutorato']],
-  ['Altri', ['Collaborazione', 'Personale tecnico-amministrativo', 'Tirocinio', 'Ammissione a corsi', 'Altro']],
+  ['Altri', ['Collaborazione', 'Personale tecnico-amministrativo', 'Tirocinio', 'Ammissione a corsi', 'Premi e mobilità per studenti', 'Altro']],
 ];
 const PASSO = 50;
 // Spostamenti (px della mappa) dove il centro del riquadro cade fuori dalla regione.
@@ -33,7 +33,7 @@ const stato = { q: '', tipi: new Set(), regione: '', ateneo: '', area: '', dip: 
 const FILTRI = ['regione', 'ateneo', 'dip', 'area', 'gsd', 'ssd'];
 
 // Elenchi ufficiali (data/riferimenti.js): settori 2024 dal MUR, dipartimenti degli atenei statali da IndicePA.
-const RIF = window.JAZZBANDO_RIF || { aree: {}, gsd: {}, ssd: {}, dipartimenti: {} };
+const RIF = window.JAZZBANDO_RIF || { aree: {}, gsd: {}, ssd: {}, vecchi: {}, dipartimenti: {} };
 const GSD_DA_SSD = Object.fromEntries(Object.keys(RIF.gsd).map(g => [g.slice(3), g])); // "IINF-05" → "09/IINF-05"
 const areaDiGsd = g => RIF.aree[+g.slice(0, 2)] || '';
 const VUOTE = ['di', 'del', 'della', 'dell', 'delle', 'dei', 'degli', 'ed', 'per', 'con', 'dipartimento'];
@@ -61,12 +61,14 @@ function prepara(lista) {
     .filter(b => b.scadenza && b.scadenza >= oggi) // gli scaduti non si mostrano mai
     .map(b => {
       const gsd = new Set((`${b.titolo} ${b.descrizione || ''}`.match(/\b\d{2}\/[A-Z]{4}-\d{2}\b/g) || []).filter(g => RIF.gsd[g]));
-      for (const x of b.ssd || []) if (GSD_DA_SSD[x.slice(0, 7)]) gsd.add(GSD_DA_SSD[x.slice(0, 7)]);
+      // settori vecchi (es. SECS-P/01) tradotti nei nuovi: così il bando compare nei filtri GSD e SSD
+      const _ssd = [...new Set((b.ssd || []).flatMap(x => RIF.vecchi?.[x] || [x]))];
+      for (const x of _ssd) if (GSD_DA_SSD[x.slice(0, 7)]) gsd.add(GSD_DA_SSD[x.slice(0, 7)]);
       const _gsd = [...gsd];
       const area = b.area || (_gsd.length ? areaDiGsd(_gsd[0]) : null);
-      const nomi = [..._gsd.map(g => RIF.gsd[g]), ...(b.ssd || []).map(x => RIF.ssd[x] || '')];
-      return { ...b, regione: b.regione || ENTI, area, _gsd, _dipP: new Set(paroleDip(b.dipartimento)),
-        _t: norm([b.titolo, b.ateneo, b.dipartimento, area, b.tipo, b.referente, (b.ssd || []).join(' '), _gsd.join(' '), nomi.join(' '), b.descrizione].join(' ')) };
+      const nomi = [..._gsd.map(g => RIF.gsd[g]), ..._ssd.map(x => RIF.ssd[x] || '')];
+      return { ...b, regione: b.regione || ENTI, area, _gsd, _ssd, _dipP: new Set(paroleDip(b.dipartimento)),
+        _t: norm([b.titolo, b.ateneo, b.dipartimento, area, b.tipo, b.referente, (b.ssd || []).join(' '), _ssd.join(' '), _gsd.join(' '), nomi.join(' '), b.descrizione].join(' ')) };
     });
 }
 
@@ -103,7 +105,7 @@ function passa(b, salta) {
   if (salta !== 'area' && stato.area && b.area !== stato.area) return false;
   if (salta !== 'dip' && stato.dip && !dipCombacia(b, stato.dip)) return false;
   if (salta !== 'gsd' && stato.gsd && !b._gsd.includes(stato.gsd)) return false;
-  if (salta !== 'ssd' && stato.ssd && !(b.ssd || []).includes(stato.ssd)) return false;
+  if (salta !== 'ssd' && stato.ssd && !b._ssd.includes(stato.ssd)) return false;
   return true;
 }
 const conta = (lista, k) => lista.reduce((m, b) => m.set(b[k], (m.get(b[k]) || 0) + 1), new Map());
@@ -224,7 +226,7 @@ function disegnaSelettori() {
   for (const b of BANDI) if (passa(b, 'gsd')) for (const x of b._gsd) g.set(x, (g.get(x) || 0) + 1);
   riempiCombo('gsd', Object.entries(RIF.gsd).filter(([k]) => !stato.area || areaDiGsd(k) === stato.area).map(([k, nome]) => ({ v: k, testo: `${k} ${nome}`, n: g.get(k) || 0 })));
   const s = new Map();
-  for (const b of BANDI) if (passa(b, 'ssd')) for (const x of b.ssd || []) s.set(x, (s.get(x) || 0) + 1);
+  for (const b of BANDI) if (passa(b, 'ssd')) for (const x of b._ssd) s.set(x, (s.get(x) || 0) + 1);
   riempiCombo('ssd', Object.entries(RIF.ssd)
     .filter(([k]) => stato.gsd ? k.startsWith(stato.gsd.slice(3)) : !stato.area || areaDiGsd(GSD_DA_SSD[k.slice(0, 7)] || '') === stato.area)
     .map(([k, nome]) => ({ v: k, testo: `${k} ${nome}`, n: s.get(k) || 0 })));
@@ -258,7 +260,8 @@ function timbro(b) {
   const testo = g === 0 ? '<b>oggi</b>' : g === 1 ? '<b>1</b><small>giorno</small>' : `<b>${g}</b><small>giorni</small>`;
   return `<span class="timbro${g <= 7 ? ' urgente' : ''}" aria-hidden="true">${testo}<small class="data">${dataIt(b.scadenza).slice(0, 5)}</small></span>`;
 }
-const protocollo = b => `<b>${esc(b.fonte)}</b>, scheda ${esc(String(b.id).replace(/^(mur-[a-z]+|pica|bu)-/, ''))}`;
+// il numero di scheda solo quando è corto e leggibile (gli id degli albi sono indirizzi interi)
+const protocollo = b => { const n = String(b.id).replace(/^(mur-[a-z]+|pica|bu)-/, ''); return `<b>${esc(b.fonte)}</b>` + (b.id.startsWith('albo-') || n.length > 24 ? '' : `, scheda ${esc(n)}`); };
 // Evidenzia le parole cercate ignorando maiuscole e accenti (stessa norm della ricerca).
 function evidenzia(testo, q = stato.q) {
   const parole = norm(q).split(/\s+/).filter(w => w.length > 1);
@@ -286,9 +289,16 @@ function disegnaElenco() {
   for (const k of FILTRI) if (stato[k]) attivi.push([k, stato[k]]);
   $('#attivi').innerHTML = attivi.map(([k, v]) => `<button type="button" class="attivo" data-togli="${esc(k)}" aria-label="Togli filtro ${esc(v)}">${esc(v)} ${ICONE.x}</button>`).join('');
   $('#azzera').hidden = !attivi.length;
+  $('#n-filtri').textContent = attivi.length ? ` (${attivi.length})` : '';
+  $('#mostra-n').textContent = lista.length === 1 ? 'Mostra 1 bando' : `Mostra ${numero(lista.length)} bandi`;
 
   if (!lista.length) {
-    $('#elenco').innerHTML = `<li class="vuoto"><strong>Nessun bando aperto con questi filtri</strong>Prova a togliere un filtro o a cercare una parola più generale.<br><button type="button" class="altri" data-azzera>Azzera i filtri</button></li>`;
+    // molti bandi (tutorato, collaborazioni) non indicano area né settore: dillo invece di mostrare solo zero
+    const disc = { area: stato.area, gsd: stato.gsd, ssd: stato.ssd };
+    let senzaDisc = 0;
+    if (disc.area || disc.gsd || disc.ssd) { Object.assign(stato, { area: '', gsd: '', ssd: '' }); senzaDisc = BANDI.filter(b => passa(b) && !b.area && !b._gsd.length && !b._ssd.length).length; Object.assign(stato, disc); }
+    const nota = senzaDisc ? `<br>${senzaDisc === 1 ? '1 bando' : numero(senzaDisc) + ' bandi'} con gli altri filtri non ${senzaDisc === 1 ? 'indica' : 'indicano'} area né settore: <button type="button" class="link" data-togli-disciplina>togli area e settori</button> per vederli.` : '';
+    $('#elenco').innerHTML = `<li class="vuoto"><strong>Nessun bando aperto con questi filtri</strong>Prova a togliere un filtro o a cercare una parola più generale.${nota}<br><button type="button" class="altri" data-azzera>Azzera i filtri</button></li>`;
     $('#altri').hidden = true;
     return;
   }
@@ -369,6 +379,14 @@ function chiudi() {
   aggiorna();
   document.querySelector(`.riga[data-id="${CSS.escape(id)}"]`)?.focus();
 }
+// Su telefono i filtri sono un pannello dal basso (vedi style.css, .filtri-aperti)
+function pannelloFiltri(apri) {
+  const f = $('#filtri');
+  document.body.classList.toggle('filtri-aperti', apri);
+  $('#apri-filtri').setAttribute('aria-expanded', apri);
+  if (apri) { f.setAttribute('role', 'dialog'); f.setAttribute('aria-modal', 'true'); f.querySelector('.chiudi-filtri').focus(); }
+  else { f.removeAttribute('role'); f.removeAttribute('aria-modal'); $('#apri-filtri').focus(); }
+}
 function filtra(fn) { fn(); stato.mostra = PASSO; aggiorna(); }
 function azzera() { filtra(() => { stato.q = ''; for (const k of FILTRI) stato[k] = ''; stato.tipi.clear(); }); }
 
@@ -377,12 +395,13 @@ function eventi() {
   $('#q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => filtra(() => { stato.q = e.target.value.trim(); }), 180); });
   $('#cerca').addEventListener('submit', e => e.preventDefault());
   document.addEventListener('click', e => {
-    const el = e.target.closest('[data-tipo],[data-regione],[data-togli],[data-azzera],[data-chiudi],.riga,#altri,#mostra-mappa');
+    const el = e.target.closest('[data-tipo],[data-regione],[data-togli],[data-azzera],[data-chiudi],[data-togli-disciplina],.riga,#altri,#mostra-mappa');
     if (!el) return;
     if (el.dataset.tipo) filtra(() => stato.tipi.has(el.dataset.tipo) ? stato.tipi.delete(el.dataset.tipo) : stato.tipi.add(el.dataset.tipo));
     else if (el.dataset.regione) filtra(() => { stato.regione = stato.regione === el.dataset.regione ? '' : el.dataset.regione; });
     else if (el.dataset.togli) filtra(() => { const k = el.dataset.togli; if (k.startsWith('tipo:')) stato.tipi.delete(k.slice(5)); else stato[k] = ''; });
     else if ('azzera' in el.dataset || el.id === 'azzera') azzera();
+    else if ('togliDisciplina' in el.dataset) filtra(() => { stato.area = ''; stato.gsd = ''; stato.ssd = ''; });
     else if ('chiudi' in el.dataset) chiudi();
     else if (el.classList.contains('riga')) apri(el.dataset.id);
     else if (el.id === 'altri') { stato.mostra += PASSO; disegnaElenco(); }
@@ -391,6 +410,8 @@ function eventi() {
   $('#f-regione').addEventListener('change', e => filtra(() => { stato.regione = e.target.value; }));
   $('#f-area').addEventListener('change', e => filtra(() => { stato.area = e.target.value; if (stato.gsd && areaDiGsd(stato.gsd) !== stato.area && stato.area) { stato.gsd = ''; stato.ssd = ''; } }));
   $('#azzera').addEventListener('click', azzera);
+  $('#apri-filtri').addEventListener('click', () => pannelloFiltri(true));
+  for (const b of document.querySelectorAll('[data-chiudi-filtri]')) b.addEventListener('click', () => pannelloFiltri(false));
   creaCombo('ateneo', false);
   creaCombo('dip', true);
   creaCombo('gsd', false);
@@ -400,7 +421,11 @@ function eventi() {
   const scegliRegione = p => { const r = REGIONI[+p.id.slice(1) - 1]; filtra(() => { stato.regione = stato.regione === r ? '' : r; }); };
   mappa.addEventListener('click', e => { const p = e.target.closest('path[id]'); if (p) scegliRegione(p); });
   mappa.addEventListener('keydown', e => { const p = e.target.closest('path[id]'); if (p && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); scegliRegione(p); } });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && stato.aperto) chiudi(); });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (document.body.classList.contains('filtri-aperti')) pannelloFiltri(false);
+    else if (stato.aperto) chiudi();
+  });
   window.addEventListener('hashchange', () => { leggiHash(); aggiorna(); });
 }
 

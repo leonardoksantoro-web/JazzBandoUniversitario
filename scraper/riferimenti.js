@@ -49,7 +49,9 @@ async function dipartimentiIPA() {
   const ssd = righe(await testo('https://cercauniversita.mur.gov.it/ssd-2024/docenti'), /^[A-Z]{4}-\d{2}\/[A-Z]$/);
   for (const k in gsd) gsd[k] = frase(gsd[k]);
   const dipartimenti = await dipartimentiIPA();
-  const out = { aggiornato: new Date().toISOString().slice(0, 10), aree: AREE, gsd, ssd, dipartimenti };
+  // Vecchi SSD (es. SECS-P/01) → nuovi del DM 639/2024: tabella fissa, vedi ssd-2015-2024.json
+  const { vecchi } = require('./ssd-2015-2024.json');
+  const out = { aggiornato: new Date().toISOString().slice(0, 10), aree: AREE, gsd, ssd, vecchi, dipartimenti };
   if (Object.keys(gsd).length < 150 || Object.keys(ssd).length < 300) throw new Error('elenchi MUR troppo corti: pagina cambiata?');
   fs.writeFileSync(path.join(__dirname, '..', 'data', 'riferimenti.js'), 'window.JAZZBANDO_RIF=' + JSON.stringify(out) + ';\n');
   console.log('GSD', Object.keys(gsd).length, 'SSD', Object.keys(ssd).length, 'atenei con dipartimenti', Object.keys(dipartimenti).length, 'dipartimenti', Object.values(dipartimenti).flat().length);

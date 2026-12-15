@@ -115,29 +115,30 @@ const MUR = [
   ['tecno.php/public/cercaJobs', 'jv_comp_status_id', 'Tecnologo'],
 ];
 
-const TIPI = ['Dottorato', 'Assegno di ricerca', 'Contratto di ricerca', 'Incarico di ricerca', 'Post-doc', 'Borsa di ricerca', 'Ricercatore (RTT/RTD)', 'Professore', 'Tecnologo', 'Docenza a contratto', 'Didattica integrativa', 'Tutorato', 'Collaborazione', 'Personale tecnico-amministrativo', 'Tirocinio', 'Ammissione a corsi', 'Altro'];
+const TIPI = ['Dottorato', 'Assegno di ricerca', 'Contratto di ricerca', 'Incarico di ricerca', 'Post-doc', 'Borsa di ricerca', 'Ricercatore (RTT/RTD)', 'Professore', 'Tecnologo', 'Docenza a contratto', 'Didattica integrativa', 'Tutorato', 'Collaborazione', 'Personale tecnico-amministrativo', 'Tirocinio', 'Ammissione a corsi', 'Premi e mobilità per studenti', 'Altro'];
 
 // Parole chiave nel titolo. Usate quando la fonte non dà già un tipo affidabile.
 const PAROLE_TIPO = [
-  [/ammissione (ai|al) (corso|corsi|percors|master)/, 'Ammissione a corsi'],
+  [/ammissione (ai|al) (corso|corsi|percors|master)(?!.*dottorat)/, 'Ammissione a corsi'],
+  [/premi[oa]? (di|per) (laurea|studio|tesi)|\bpremi\b|erasmus|global intensives|mobilita (internazionale|studentesca|erasmus)|contribut[oi] .{0,40}student|voucher|sussidi|associazioni studentesche|call for (students|ideas)|students and staff|call for staff|ka171|mobilita per studio|contribuzione delle|accordi internazionali|progetti .{0,40}(student[ie]|dalle studentesse)/, 'Premi e mobilità per studenti'],
   [/tutor/, 'Tutorato'],
-  [/didattica integrativa|attivita integrative|integrativ[ae] (alla|della|di) didattica/, 'Didattica integrativa'],
-  [/insegnament|docenza|affidament|attivita didattica|didattica curricolare|contratt[oi] di (insegnamento|docenza)|\bart\.? ?23\b/, 'Docenza a contratto'],
+  [/didattica integrativa|attivita integrative|didattiche integrative|integrativ[ae] (alla|della|di) didattica/, 'Didattica integrativa'],
+  [/insegnament|docenza|affidament|attivita didattica|attivita didattiche|didattica curricolare|contratt[oi] di (insegnamento|docenza)|\bart\.? ?23\b/, 'Docenza a contratto'],
   // "incarichi di insegnamento nei percorsi di formazione iniziale" è docenza: i percorsi abilitanti vengono dopo
-  [/percors[oi].*formazione (iniziale|insegnanti)|abilitant|\b(30|60) cfu\b/, 'Ammissione a corsi'],
+  [/percors[oi].*formazione (iniziale|insegnanti)|abilitant|\b(30|60) cfu\b|bando di ammissione|avviso di ammissione|ammissione di|finestra di iscrizione|sessione straordinaria|corso di laurea|\bmaster\b|pre.?iscrizion|posti disponibili|doppio titolo/, 'Ammissione a corsi'],
   [/dottorat|\bph\.?d\b|doctoral/, 'Dottorato'],
   [/post.?doc|22.?bis/, 'Post-doc'],
   [/assegn[oi] (di|per attivita di) ricerca/, 'Assegno di ricerca'],
   [/incarich?[oi] di ricerca/, 'Incarico di ricerca'],
   [/contratt[oi] di ricerca|\bart\.? ?22\b/, 'Contratto di ricerca'],
   [/bors[ae] di collaborazione|collaborazion[ei] (a tempo parziale )?(degli |per )?studenti|\b150 ore\b/, 'Collaborazione'], // lavoretti per studenti, non ricerca
-  [/\bbors[ae]\b/, 'Borsa di ricerca'],
-  [/ricercator|\brtt\b|\brtd|tenure/, 'Ricercatore (RTT/RTD)'],
-  [/professor|\bposti? di p[oa]\b|\bp[oa] art|\bi+ fascia|prima fascia|seconda fascia|art\.? ?18\b/, 'Professore'],
+  [/\bbors[ae]\b|\bbdr\b|fellowship/, 'Borsa di ricerca'],
+  [/ricercator|\brtt|\brtd|tenure/, 'Ricercatore (RTT/RTD)'],
+  [/professor|\bpost[oi] di p[oa]\b|\bp[oa] art|\bi+ fascia|prima fascia|seconda fascia|art\.? ?18\b/, 'Professore'],
   [/tecnolog[oi]\b/, 'Tecnologo'],
   [/tirocin/, 'Tirocinio'],
-  [/personale tecnico|amministrativ|area dei (collaboratori|funzionari|operatori)|categoria [bcd]\b/, 'Personale tecnico-amministrativo'],
-  [/lavoro autonomo|collaborazion|co\.?co\.?co|incarico individuale|prestazione/, 'Collaborazione'],
+  [/personale tecnico|amministrativ|elevate professionalita|unita di personale|area dei (collaboratori|funzionari|operatori)|categoria [bcd]\b/, 'Personale tecnico-amministrativo'],
+  [/lavoro autonomo|collaborazion|collaborator|co\.?co\.?co|incarico individuale|prestazione|incarico professionale|soggetti esperti|individuazione di (una |un |n\. ?\d+ )?(figur|soggett|espert)|operator[ei] |conferimento di (n\. ?\d+ )?incaric/, 'Collaborazione'],
 ];
 
 const PICA_TIPO = [[/post.?doc/, 'Post-doc'], [/incarichi di ricerca/, 'Incarico di ricerca'], [/contratti di ricerca|art\. 22/, 'Contratto di ricerca'], [/assegni/, 'Assegno di ricerca'], [/dottorat/, 'Dottorato'], [/tecnico amministrativo|\bpta\b|non academic/, 'Personale tecnico-amministrativo'], [/borse/, 'Borsa di ricerca'], [/tirocin/, 'Tirocinio'], [/tutor/, 'Tutorato'], [/didattica|insegnament|docenza a contratto/, 'Docenza a contratto'], [/lavoratori autonomi|collaborazion/, 'Collaborazione'], [/formazione insegnanti/, 'Ammissione a corsi']];
@@ -171,11 +172,13 @@ function tipo(titolo, suggerito) {
   return suggerito || 'Altro';
 }
 
+const PREFISSI_2015 = /^(AGR|BIO|CHIM|FIS|GEO|ICAR|INF|ING-IND|ING-INF|IUS|L-ANT|L-ART|L-FIL-LET|L-LIN|L-OR|M-DEA|M-EDF|M-FIL|M-GGR|M-PED|M-PSI|M-STO|MAT|MED|SECS-P|SECS-S|SPS|VET)\/\d{2}$/;
 function settori(s) {
   const t = decodifica(s);
   const nuovi = t.match(/\b[A-Z]{4}-\d{2}\/[A-Z]\b/g) || [];
   const vecchi = t.match(/\b[A-Z]{1,5}(?:-[A-Z]{1,4}){0,2}\/\d{2}\b/g) || [];
-  return [...new Set([...nuovi, ...vecchi])].filter(x => !/^(GSD|DR|DD|PNRR)/.test(x));
+  // vecchi SSD solo con i prefissi ufficiali del 2015: "BR/08", "BORSA/42" sono codici di procedura
+  return [...new Set([...nuovi, ...vecchi.filter(x => PREFISSI_2015.test(x))])];
 }
 
 function area(s, ssd) {
@@ -405,4 +408,4 @@ async function raccogli(get, { fonti = ['MUR', 'bandiuniversita.it', 'PICA'], ca
   return { aggiornato: new Date().toISOString(), oggi, fonti: stato, bandi };
 }
 
-if (typeof module !== 'undefined') module.exports = { raccogli, soloAttivi, oggiRoma, deduplica, bando, parseListaMUR, parseDettaglioMUR, parsePICA, ateneo, tipo, settori, area, dipartimento, referente, REGIONI, TIPI, AREE, PICA };
+if (typeof module !== 'undefined') module.exports = { decodifica, pulisciNome, raccogli, soloAttivi, oggiRoma, deduplica, bando, parseListaMUR, parseDettaglioMUR, parsePICA, ateneo, tipo, settori, area, dipartimento, referente, REGIONI, TIPI, AREE, PICA };

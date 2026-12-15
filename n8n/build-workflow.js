@@ -34,12 +34,25 @@ return [{ json: { aggiornato: r.aggiornato, totale: bandi.length, fonti } }];`;
 const leggiCode = `// Why Code: legge lo static data del workflow, che nessun nodo espone.
 const sd = $getWorkflowStaticData('global');
 const oggi = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome' }).format(new Date());
-const bandi = (sd.bandi || []).filter(b => b.scadenza >= oggi);
+const ex = sd.extra || {};
+// completa con le letture dei PDF senza sovrascrivere i dati della fonte
+const bandi = (sd.bandi || []).filter(b => b.scadenza >= oggi).map(b => { const e = ex[b.id]; if (!e) return b; return { ...b, tipo: b.tipo === 'Altro' && e.tipo ? e.tipo : b.tipo, ssd: (b.ssd || []).length ? b.ssd : (e.ssd || []), dipartimento: b.dipartimento || e.dipartimento, area: b.area || e.area }; });
 return [{ json: { aggiornato: sd.aggiornato || null, oggi, fonti: sd.fonti || {}, totale: bandi.length, bandi } }];`;
 
 const ingestCode = `// Why Code: valida il payload esterno e lo scrive nello static data.
 const sd = $getWorkflowStaticData('global');
 const body = $json.body || {};
+// PDF: quanto lo script locale ha letto nei bandi (tipo, settori, dipartimento, area), applicato quando si servono i dati
+if (body.fonte === 'PDF' && body.mappa && typeof body.mappa === 'object') {
+  const S = (v, n) => typeof v === 'string' ? v.slice(0, n) : null;
+  const extra = {};
+  for (const [id, e] of Object.entries(body.mappa).slice(0, 20000)) {
+    if (typeof id !== 'string' || id.length > 200 || !e || typeof e !== 'object') continue;
+    extra[id] = { tipo: S(e.tipo, 60), ssd: Array.isArray(e.ssd) ? e.ssd.filter(x => typeof x === 'string' && /^[A-Z-]{2,12}\/[0-9A-Z]{1,3}$/.test(x)).slice(0, 4) : [], dipartimento: S(e.dipartimento, 160), area: S(e.area, 120) };
+  }
+  sd.extra = extra;
+  return [{ json: { ok: true, salvati: Object.keys(extra).length } }];
+}
 const albi = body.fonte === 'ALBI';
 if (!['PICA', 'ALBI'].includes(body.fonte) || !Array.isArray(body.bandi)) return [{ json: { ok: false, errore: 'formato non valido' } }];
 const S = (v, n) => typeof v === 'string' ? v.slice(0, n) : null;

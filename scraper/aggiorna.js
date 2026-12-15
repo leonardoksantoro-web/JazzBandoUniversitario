@@ -5,6 +5,9 @@ const fs = require('fs');
 const path = require('path');
 const { raccogli } = require('./core');
 const { ALBI } = require('./albi');
+const { arricchisci, applica } = require('./arricchisci');
+// --pdf N: quanti bandi nuovi leggere dal PDF in questo giro (default 300)
+const MAX_PDF = +(process.argv[process.argv.indexOf('--pdf') + 1]) || 300;
 
 // Il token sta in .env (JAZZBANDO_INGEST_TOKEN=...), mai nel codice.
 const envFile = path.join(__dirname, '..', '.env');
@@ -23,6 +26,8 @@ async function get(url, opt = {}) {
   const cache = fs.existsSync(cacheFile) ? JSON.parse(fs.readFileSync(cacheFile, 'utf8')) : {};
   const out = await raccogli(get, { cache, maxDettagli: 2000, fonti: ['MUR', 'bandiuniversita.it', 'PICA', 'Albi'], albi: ALBI });
   fs.writeFileSync(cacheFile, JSON.stringify(cache));
+  const letti = await arricchisci(out.bandi, { UA, max: MAX_PDF });
+  applica(out.bandi, letti);
   const dir = path.join(__dirname, '..', 'data');
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'bandi.json'), JSON.stringify(out));
@@ -33,6 +38,11 @@ async function get(url, opt = {}) {
     const pica = out.bandi.filter(b => b.fonte === 'PICA');
     const r = await fetch(N8N + '-ingest', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-jazzbando-token': process.env.JAZZBANDO_INGEST_TOKEN || '' }, body: JSON.stringify({ fonte: 'PICA', bandi: pica }) });
     console.log('inviati a n8n:', pica.length, 'risposta', r.status, await r.text());
+    // quanto letto dai PDF (tipo, settori, dipartimento), solo per i bandi ancora aperti
+    const vivi = new Set(out.bandi.map(b => b.id));
+    const mappa = Object.fromEntries(Object.entries(letti).filter(([id, e]) => vivi.has(id) && !e.errore && (e.tipo || e.ssd?.length || e.dipartimento || e.area)).map(([id, e]) => [id, { tipo: e.tipo, ssd: e.ssd, dipartimento: e.dipartimento, area: e.area }]));
+    const r3 = await fetch(N8N + '-ingest', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-jazzbando-token': process.env.JAZZBANDO_INGEST_TOKEN || '' }, body: JSON.stringify({ fonte: 'PDF', mappa }) });
+    console.log('letture PDF inviate a n8n:', Object.keys(mappa).length, 'risposta', r3.status, await r3.text());
     // albi d'ateneo: n8n usa solo quelli che dal server falliscono (IP bloccato)
     const albi = out.bandi.filter(b => b.id.startsWith('albo-'));
     const r2 = await fetch(N8N + '-ingest', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-jazzbando-token': process.env.JAZZBANDO_INGEST_TOKEN || '' }, body: JSON.stringify({ fonte: 'ALBI', bandi: albi }) });

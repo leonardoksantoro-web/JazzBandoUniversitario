@@ -52,4 +52,10 @@ for (const f of fs.readdirSync(__dirname + '/albi').filter(f => f.endsWith('.js'
   const s = fs.readFileSync(__dirname + '/albi/' + f, 'utf8');
   assert.ok(!/\brequire\(|new URL\(|\bBuffer\.|TextDecoder|\bprocess\./.test(s), 'albo non compatibile con n8n: ' + f);
 }
+assert.deepStrictEqual(c.settori('Bando BR/08 e BORSA/42, SSD SECS-P/01 e IINF-05/A'), ['IINF-05/A', 'SECS-P/01']);
+assert.strictEqual(c.tipo("Bando di concorso per l'assegnazione del premio di laurea in memoria"), 'Premi e mobilità per studenti');
+assert.strictEqual(c.tipo('Bando Erasmus+ BIP di Ateneo'), 'Premi e mobilità per studenti');
+assert.strictEqual(c.tipo('Bando per n. 1 incarico professionale - responsabile prof.ssa'), 'Collaborazione');
+assert.strictEqual(c.tipo('Avviso pubblico per la selezione di 2 operatori teatrali'), 'Collaborazione');
+assert.strictEqual(c.tipo('Bando per 3 assegni di ricerca'), 'Assegno di ricerca');
 console.log('ok: tutti i controlli passati');
