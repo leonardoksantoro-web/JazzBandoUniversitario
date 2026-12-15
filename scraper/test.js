@@ -41,5 +41,5 @@ assert.strictEqual(p[0].tipo, 'Post-doc');
 assert.deepStrictEqual(c.soloAttivi([{ scadenza: '2026-12-14' }, { scadenza: '2026-12-15' }], '2026-12-15'), [{ scadenza: '2026-12-15' }]);
 
 assert.strictEqual(c.bando({titolo:'x', ente:'unibo', dipartimento:'DIPARTIMENTO DI CHIMICA E BIOLOGIA', scadenza:'2027-01-01'}).dipartimento, 'Dipartimento di Chimica e Biologia');
-assert.strictEqual(c.bando({titolo:'CONCORSO A N. 1 CONTRATTO DI RICERCA, SSD IINF-05/A, DIPARTIMENTO DI COMPUTING', ente:'unibo', scadenza:'2027-01-01'}).titolo, 'Concorso a n. 1 contratto di ricerca, SSD IINF-05/A, dipartimento di computing');
+assert.strictEqual(c.bando({titolo:'CONCORSO A N. 1 CONTRATTO DI RICERCA, SSD IINF-05/A, UNIVERSITÀ "LUIGI BOCCONI" DI MILANO', ente:'unibo', scadenza:'2027-01-01'}).titolo, 'Concorso a n. 1 contratto di ricerca, SSD IINF-05/A, università "Luigi Bocconi" di Milano');
 console.log('ok: tutti i controlli passati');

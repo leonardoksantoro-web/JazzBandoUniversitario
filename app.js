@@ -160,7 +160,7 @@ function disegnaElenco() {
       <span class="riga-testo">
         <span class="titolo">${esc(b.titolo)}<span class="vh">, ${scadeTesto(b)}, il ${dataIt(b.scadenza)}</span></span>
         <span class="dove">${esc(b.ateneo)}${b.dipartimento ? ' · ' + esc(b.dipartimento) : ''}</span>
-        <span class="protocollo">${protocollo(b)}${b.pubblicato ? ' · affisso il ' + esc(dataIt(b.pubblicato)) : ''}</span>
+        <span class="protocollo">${protocollo(b)}${b.pubblicato ? ` · <span style="white-space:nowrap">affisso il ${esc(dataIt(b.pubblicato))}</span>` : ''}</span>
         <span class="etichette"><span class="etichetta tipo">${esc(b.tipo)}</span>${b.regione !== ENTI ? `<span class="etichetta">${esc(b.regione)}</span>` : ''}${(b.ssd || []).slice(0, 2).map(s => `<span class="etichetta">${esc(s)}</span>`).join('')}</span>
       </span>
     </button></li>`).join('');

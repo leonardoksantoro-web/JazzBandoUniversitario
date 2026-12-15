@@ -141,8 +141,8 @@ button, input, select { font: inherit; color: inherit; }
 .mappa path:hover, .mappa path:focus-visible { stroke: var(--inchiostro); stroke-width: 2.5; outline: none; }
 .mappa path.scelta { stroke: var(--inchiostro); stroke-width: 2.5; }
 .mappa:has(.scelta) path:not(.scelta) { opacity: .35; }
-.mappa .conta { font-size: 14px; font-weight: 700; text-anchor: middle; pointer-events: none; fill: var(--inchiostro); paint-order: stroke; }
-.mappa .conta[data-l="4"], .mappa .conta[data-l="5"] { fill: var(--bianco); }
+.mappa .conta { font-size: 20px; font-weight: 700; text-anchor: middle; pointer-events: none; fill: var(--inchiostro); paint-order: stroke; stroke: var(--bianco); stroke-width: 3px; stroke-linejoin: round; }
+.mappa .conta[data-l="4"], .mappa .conta[data-l="5"] { fill: var(--bianco); stroke: var(--blu-scuro); }
 .lato:has(> .dettaglio:not([hidden])) > .mappa-box { display: none; }
 .legenda { display: flex; align-items: center; gap: var(--s2); margin-top: var(--s3); font-size: var(--t-xs); color: var(--grigio); }
 .legenda i { display: inline-block; width: 18px; height: 10px; }
