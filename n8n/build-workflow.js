@@ -48,7 +48,7 @@ if (body.fonte === 'PDF' && body.mappa && typeof body.mappa === 'object') {
   const extra = {};
   for (const [id, e] of Object.entries(body.mappa).slice(0, 20000)) {
     if (typeof id !== 'string' || id.length > 200 || !e || typeof e !== 'object') continue;
-    extra[id] = { tipo: S(e.tipo, 60), ssd: Array.isArray(e.ssd) ? e.ssd.filter(x => typeof x === 'string' && /^[A-Z-]{2,12}\/[0-9A-Z]{1,3}$/.test(x)).slice(0, 4) : [], dipartimento: S(e.dipartimento, 160), area: S(e.area, 120) };
+    extra[id] = { tipo: S(e.tipo, 60), ssd: Array.isArray(e.ssd) ? e.ssd.filter(x => typeof x === 'string' && /^[A-Z-]{2,12}[/][0-9A-Z]{1,3}$/.test(x)).slice(0, 4) : [], dipartimento: S(e.dipartimento, 160), area: S(e.area, 120) };
   }
   sd.extra = extra;
   return [{ json: { ok: true, salvati: Object.keys(extra).length } }];

@@ -72,7 +72,10 @@ async function ocr(lotto) {
   const out = {};
   for (const x of lotto) {
     try { out[x.id] = await anydoc.toMarkdownBytes(x.buf, null, { ocr: 'hosted' }); }
-    catch (e) { console.error('OCR non riuscito', x.id, e.code, String(e.message).slice(0, 120)); }
+    catch (e) {
+      console.error('OCR non riuscito', x.id, e.code, String(e.message).slice(0, 120));
+      if (/limit/i.test(e.message)) break; // limite gratuito raggiunto: le altre scansioni al prossimo giro
+    }
   }
   return out;
 }

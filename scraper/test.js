@@ -58,4 +58,9 @@ assert.strictEqual(c.tipo('Bando Erasmus+ BIP di Ateneo'), 'Premi e mobilità pe
 assert.strictEqual(c.tipo('Bando per n. 1 incarico professionale - responsabile prof.ssa'), 'Collaborazione');
 assert.strictEqual(c.tipo('Avviso pubblico per la selezione di 2 operatori teatrali'), 'Collaborazione');
 assert.strictEqual(c.tipo('Bando per 3 assegni di ricerca'), 'Assegno di ricerca');
+// Il codice dei nodi n8n deve compilare (gli escape si perdono facilmente nei template string)
+const wf = require('path').join(__dirname, '..', 'n8n', 'workflow.json');
+if (fs.existsSync(wf)) for (const n of JSON.parse(fs.readFileSync(wf, 'utf8')).nodes) {
+  if (n.parameters && n.parameters.jsCode) new (require('vm').Script)('(async function(){' + n.parameters.jsCode + '\n})', { filename: n.name });
+}
 console.log('ok: tutti i controlli passati');
