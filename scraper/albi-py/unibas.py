@@ -1,10 +1,10 @@
 """Albo Unibas: titulus-unibas.cineca.it/albo/ (Titulus di Cineca, ma con 6 colonne: manca "Tipologia / Ambito",
-quindi titulus() di unife.py non lo legge). Stesse regole: scadenza nell'oggetto, altrimenti fine pubblicazione se l'affissione dura <= 45 giorni.
+quindi titulus() di _titulus7.py non lo legge). Stesse regole: scadenza nell'oggetto, altrimenti fine pubblicazione se l'affissione dura <= 45 giorni.
 La trasparenza (unibas.patisweb.it) ha un controllo anti-bot: non si usa."""
 import re, datetime
 from scrapling.fetchers import Fetcher
 from _comune import data, testo, SCARTA
-from unife import SCAD, DOPO, BANDO
+from _titulus7 import SCAD, DOPO, BANDO
 
 SLUG = 'unibas'
 ENTE = 'Università della Basilicata'

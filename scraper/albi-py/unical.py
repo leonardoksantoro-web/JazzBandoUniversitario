@@ -1,7 +1,7 @@
-"""Albo Unical: titulus-unical.cineca.it/albo/ (albo Titulus di Cineca; il parser sta in unife.py).
+"""Albo Unical: titulus-unical.cineca.it/albo/ (albo Titulus di Cineca; il parser sta in _titulus7.py).
 Il portale www.unical.it non ha un elenco bandi e la trasparenza (portaleamministrazionetrasparente.it) ha un controllo anti-bot."""
 import re
-from unife import titulus
+from _titulus7 import titulus
 from _comune import SCARTA
 
 SLUG = 'unical'

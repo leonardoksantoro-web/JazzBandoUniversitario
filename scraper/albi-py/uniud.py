@@ -1,5 +1,5 @@
-"""Albo UniUD: titulus-uniud.cineca.it (Titulus Cineca), scadenza = fine pubblicazione. Motore in unibg.titulus()."""
-from unibg import titulus
+"""Albo UniUD: titulus-uniud.cineca.it (Titulus Cineca), scadenza = fine pubblicazione. Motore in _titulus_viewer.titulus()."""
+from _titulus_viewer import titulus
 
 SLUG = 'uniud'
 ENTE = "Università di Udine"

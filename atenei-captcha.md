@@ -18,7 +18,6 @@ Questi atenei proteggono il sito dei bandi con un captcha o un sistema anti-bot.
 | Università per Stranieri di Siena | il sito dei bandi (online.unistrasi.it) non risponde | 2026-12-15 |
 | IUL Università Telematica | certificato SSL non valido: non si disattiva la verifica | 2026-12-15 |
 | Gran Sasso Science Institute | certificato SSL incompleto e nessun albo Titulus: non si disattiva la verifica | 2026-12-15 |
-| Università del Piemonte Orientale | il robots.txt vieta i bot AI: albo disattivato in attesa di decisione | 2026-12-15 |
 
 ## Bloccati solo dai server (non captcha)
 

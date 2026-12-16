@@ -1,6 +1,6 @@
-"""Albo Vanvitelli: titulus.cressi.unicampania.it/albo/ (albo Titulus di Cineca, letto con titulus() di unife.py)."""
-from unife import titulus
-from univaq import CODA
+"""Albo Vanvitelli: titulus.cressi.unicampania.it/albo/ (albo Titulus di Cineca, letto con titulus() di _titulus7.py)."""
+from _titulus7 import titulus
+from _titulus6 import CODA
 
 SLUG = 'unicampania'
 ENTE = 'Università della Campania Luigi Vanvitelli'

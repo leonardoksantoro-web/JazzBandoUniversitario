@@ -1,5 +1,5 @@
-"""Albo IUSS: titulus-iusspavia.cineca.it (Titulus Cineca), scadenza = fine pubblicazione. Motore in unibg.titulus()."""
-from unibg import titulus
+"""Albo IUSS: titulus-iusspavia.cineca.it (Titulus Cineca), scadenza = fine pubblicazione. Motore in _titulus_viewer.titulus()."""
+from _titulus_viewer import titulus
 
 SLUG = 'iuss'
 ENTE = "Scuola Universitaria Superiore IUSS Pavia"

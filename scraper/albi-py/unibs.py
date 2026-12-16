@@ -1,5 +1,5 @@
-"""Albo UniBS: titulus-unibrescia.cineca.it (Titulus Cineca), scadenza = fine pubblicazione. Motore in unibg.titulus()."""
-from unibg import titulus
+"""Albo UniBS: titulus-unibrescia.cineca.it (Titulus Cineca), scadenza = fine pubblicazione. Motore in _titulus_viewer.titulus()."""
+from _titulus_viewer import titulus
 
 SLUG = 'unibs'
 ENTE = "Università di Brescia"

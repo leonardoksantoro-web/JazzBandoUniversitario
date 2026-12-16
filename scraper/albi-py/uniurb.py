@@ -1,10 +1,10 @@
 """Albo Uniurb: www.uniurb.it/ateneo/utilita/albo-ufficiale-di-ateneo (copia dell'albo Titulus in una tabella #pubblicazioni, senza tipologia).
-Stesse regole dell'albo Titulus (unife.py): scadenza nell'oggetto, altrimenti fine pubblicazione se l'affissione dura al massimo 45 giorni.
+Stesse regole dell'albo Titulus (_titulus7.py): scadenza nell'oggetto, altrimenti fine pubblicazione se l'affissione dura al massimo 45 giorni.
 I concorsi per docenti e PTA passano da PICA Cineca, già coperto altrove."""
 import re, datetime
 from scrapling.fetchers import Fetcher
 from _comune import data, testo, SCARTA
-from unife import SCAD, DOPO, BANDO
+from _titulus7 import SCAD, DOPO, BANDO
 
 SLUG = 'uniurb'
 ENTE = 'Università di Urbino Carlo Bo'

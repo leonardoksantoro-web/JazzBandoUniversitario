@@ -1,7 +1,7 @@
-"""Albo Molise: titulus-unimol.cineca.it/albo/ (albo Titulus di Cineca, letto con titulus() di unife.py).
+"""Albo Molise: titulus-unimol.cineca.it/albo/ (albo Titulus di Cineca, letto con titulus() di _titulus7.py).
 Il robots.txt di www.unimol.it chiude tutto: si legge solo l'albo su Cineca, che non ha robots.txt."""
-from unife import titulus
-from univaq import CODA
+from _titulus7 import titulus
+from _titulus6 import CODA
 
 SLUG = 'unimol'
 ENTE = 'Università del Molise'

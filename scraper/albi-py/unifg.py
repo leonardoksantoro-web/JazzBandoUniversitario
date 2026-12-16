@@ -1,9 +1,9 @@
 """Albo Unifg: sezioni "Opportunità per la ricerca" e "Bandi per studenti" di www.unifg.it (nodi Drupal con campo "Data di scadenza"),
-più l'albo Titulus titulus-unifg.cineca.it (parser in unife.py) per tutto ciò che il sito non elenca."""
+più l'albo Titulus titulus-unifg.cineca.it (parser in _titulus7.py) per tutto ciò che il sito non elenca."""
 import re, time
 from scrapling.fetchers import Fetcher
 from _comune import data, testo, SCARTA
-from unife import titulus
+from _titulus7 import titulus
 
 SLUG = 'unifg'
 ENTE = 'Università di Foggia'

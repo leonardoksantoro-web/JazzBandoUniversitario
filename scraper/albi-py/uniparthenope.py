@@ -1,7 +1,7 @@
-"""Albo Parthenope: titulus-uniparthenope.cineca.it/albo/ (albo Titulus di Cineca, letto con titulus() di unife.py).
+"""Albo Parthenope: titulus-uniparthenope.cineca.it/albo/ (albo Titulus di Cineca, letto con titulus() di _titulus7.py).
 Il sito www.uniparthenope.it ha la catena SSL incompleta: l'albo su Cineca no."""
-from unife import titulus
-from univaq import CODA
+from _titulus7 import titulus
+from _titulus6 import CODA
 
 SLUG = 'uniparthenope'
 ENTE = 'Università di Napoli Parthenope'

@@ -3,7 +3,7 @@ Filtri sugli oggetti condivisi con gli albi Titulus (unibg.py)."""
 import re, time, datetime
 from scrapling.fetchers import Fetcher
 from _comune import testo, data, SCARTA
-from unibg import NO, BANDO, PREFISSO
+from _titulus_viewer import NO, BANDO, PREFISSO
 
 SLUG = 'univr'
 ENTE = 'Università di Verona'

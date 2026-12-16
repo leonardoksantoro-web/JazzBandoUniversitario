@@ -1,5 +1,5 @@
-"""Albo Ca' Foscari: titulus-cafoscari.cineca.it (Titulus Cineca), scadenza = fine pubblicazione. Motore in unibg.titulus()."""
-from unibg import titulus
+"""Albo Ca' Foscari: titulus-cafoscari.cineca.it (Titulus Cineca), scadenza = fine pubblicazione. Motore in _titulus_viewer.titulus()."""
+from _titulus_viewer import titulus
 
 SLUG = 'unive'
 ENTE = "Università Ca' Foscari Venezia"

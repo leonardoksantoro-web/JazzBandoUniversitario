@@ -1,5 +1,5 @@
-"""Albo UniTS: titulus-units.cineca.it (Titulus Cineca), scadenza = fine pubblicazione. Motore in unibg.titulus()."""
-from unibg import titulus
+"""Albo UniTS: titulus-units.cineca.it (Titulus Cineca), scadenza = fine pubblicazione. Motore in _titulus_viewer.titulus()."""
+from _titulus_viewer import titulus
 
 SLUG = 'units'
 ENTE = "Università di Trieste"
