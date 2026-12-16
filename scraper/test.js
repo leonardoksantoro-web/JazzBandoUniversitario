@@ -87,5 +87,9 @@ assert.strictEqual(c.tipo('Incarichi di lavoro autonomo per attività di tutorat
   assert.strictEqual(confronta(a, { testo: '', link: ['x.it/bando?id=1', 'y.it/b/7', 'x.it/bando?id=2'] }, b, { testo: '', link: [] }, conta).esito, 'incerto');
   assert.strictEqual(confronta(a, { testo: '', link: [] }, b, { testo: '', link: [] }, conta).esito, 'incerto');
   assert.strictEqual(confronta(a, { testo: '', link: [] }, { ...b, url: a.url }, { testo: '', link: [] }, new Map([['x.it/bando?id=1', 2]])).esito, 'uguali');
+  // nel dettaglio ogni allegato conta a sé: lo stesso codice in testa a un allegato basta
+  const { confrontaTutto } = require('./doppioni');
+  assert.strictEqual(confrontaTutto(a, { docs: ['pagina', 'Bando codice concorso RTT2026X'], link: [] }, b, { docs: ['codice concorso RTT2026X'], link: [] }, conta).esito, 'uguali');
+  assert.strictEqual(confrontaTutto(a, { docs: ['pagina'], link: [] }, b, { docs: ['altro'], link: [] }, conta).esito, 'incerto');
 }
 console.log('ok: tutti i controlli passati');

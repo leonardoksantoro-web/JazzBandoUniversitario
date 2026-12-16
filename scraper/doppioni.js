@@ -4,7 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const core = require('./core');
-const { scarica, pdfTesto, linkPdf, testoHtml } = require('./arricchisci');
+const { scarica, pdfTesto, linkPdf, testoHtml, ocrLocale } = require('./arricchisci');
 
 global.window = global.window || {};
 require('../data/riferimenti.js');
@@ -26,6 +26,31 @@ async function apri(b, UA) {
   const l = linkPdf(html, b.url);
   if (l) { try { const a = await scarica(l, UA); if (a.pdf) testo += '\n' + (await pdfTesto(a.buf)).testo; } catch { /* allegato muto: resta la pagina */ } }
   return { testo, link: [norm(b.url), ...link], pdf: l ? norm(l) : null };
+}
+
+// Controllo nel dettaglio (una volta a settimana, solo sulle coppie rimaste incerte): pagina e fino a 5 allegati PDF,
+// ognuno come documento a sé; le scansioni passano dall'OCR locale. Ogni documento di A si confronta con ogni documento di B.
+async function apriTutto(b, UA) {
+  const { buf, pdf } = await scarica(b.url, UA);
+  const docs = [], scansioni = [];
+  const leggiPdf = async x => { const t = await pdfTesto(x); if (t.scansione) scansioni.push(x); else docs.push(t.testo); };
+  if (pdf) { await leggiPdf(buf); return { link: [norm(b.url)], docs, scansioni }; }
+  const html = buf.toString('utf8');
+  const hrefs = [...html.matchAll(/href="([^"]+)"/gi)].map(m => { try { return new URL(m[1].replace(/&amp;/g, '&'), b.url).href; } catch { return ''; } }).filter(Boolean);
+  docs.push(testoHtml(html));
+  const allegati = [...new Set(hrefs.filter(h => /\.pdf(\?|$)/i.test(h) || (/view=files|\/download|allegat/i.test(h) && !/\.(docx?|xlsx?|zip)(\?|$)/i.test(h))))].slice(0, 5);
+  for (const l of allegati) { try { const a = await scarica(l, UA); if (a.pdf) await leggiPdf(a.buf); } catch { /* allegato muto */ } }
+  return { link: [norm(b.url), ...hrefs.map(norm)], docs, scansioni };
+}
+
+function confrontaTutto(a, ta, b, tb, conta) {
+  let diversi = null;
+  for (const da of ta.docs) for (const db of tb.docs) {
+    const r = confronta(a, { testo: da, link: ta.link }, b, { testo: db, link: tb.link }, conta);
+    if (r.esito === 'uguali') return r;
+    if (r.esito === 'diversi') diversi = r;
+  }
+  return diversi || { esito: 'incerto' };
 }
 
 const ssd = t => new Set(core.settori(t).filter(x => RIF.ssd[x] || RIF.vecchi[x]));
@@ -60,7 +85,7 @@ function confronta(a, ta, b, tb, conta = new Map()) {
   return { esito: 'incerto' };
 }
 
-async function verifica(bandi, { UA, max = 800, paralleli = 4 } = {}) {
+async function verifica(bandi, { UA, max = 800, paralleli = 4, dettaglio = false, maxDettaglio = 300 } = {}) {
   const cache = fs.existsSync(CACHE) ? JSON.parse(fs.readFileSync(CACHE, 'utf8')) : {};
   const chiave = (a, b) => [a.id, b.id].sort().join('|');
   const conta = new Map();
@@ -79,6 +104,27 @@ async function verifica(bandi, { UA, max = 800, paralleli = 4 } = {}) {
     const k = chiave(a, b);
     cache[k] = ta.errore || tb.errore ? { esito: 'errore', tentativi: (cache[k]?.tentativi || 0) + 1, v: VERSIONE } : { ...confronta(a, ta, b, tb, conta), v: VERSIONE };
   }
+  if (dettaglio) {
+    const fermi = coppie.filter(([a, b]) => { const e = cache[chiave(a, b)]; return e && e.v === VERSIONE && e.d !== VERSIONE && (e.esito === 'incerto' || (e.esito === 'errore' && (e.tentativi || 0) >= TENTATIVI)); });
+    const aperti = new Map();
+    const lotto = [...new Map(fermi.flat().map(b => [b.id, b])).values()].slice(0, maxDettaglio);
+    for (let i = 0; i < lotto.length; i += paralleli) {
+      await Promise.all(lotto.slice(i, i + paralleli).map(async b => { try { aperti.set(b.id, await apriTutto(b, UA)); } catch (e) { aperti.set(b.id, { errore: String(e.message).slice(0, 80) }); } }));
+    }
+    const scansioni = [...aperti].flatMap(([id, t]) => (t.scansioni || []).map((buf, i) => ({ id: id + '#' + i, buf })));
+    const letti = ocrLocale(scansioni);
+    for (const [id, t] of aperti) for (let i = 0; i < (t.scansioni || []).length; i++) if (letti[id + '#' + i]) t.docs.push(letti[id + '#' + i]);
+    const prima = {};
+    for (const [a, b] of fermi) {
+      const [ta, tb] = [aperti.get(a.id), aperti.get(b.id)];
+      if (!ta || !tb) continue; // oltre il tetto: la settimana dopo
+      const k = chiave(a, b);
+      // ancora muto o ancora incerto: resta separato e non si riapre fino a nuove regole (VERSIONE)
+      cache[k] = ta.errore || tb.errore ? { ...cache[k], d: VERSIONE } : { ...confrontaTutto(a, ta, b, tb, conta), v: VERSIONE, d: VERSIONE };
+      prima[cache[k].esito] = (prima[cache[k].esito] || 0) + 1;
+    }
+    console.log('doppioni, controllo nel dettaglio:', fermi.length, 'coppie ferme,', lotto.length, 'bandi aperti,', scansioni.length, 'scansioni in OCR, esiti', JSON.stringify(prima));
+  }
   // via le coppie di bandi scaduti
   const vivi = new Set(bandi.map(b => b.id));
   for (const k of Object.keys(cache)) if (!k.split('|').every(id => vivi.has(id))) delete cache[k];
@@ -96,4 +142,4 @@ async function verifica(bandi, { UA, max = 800, paralleli = 4 } = {}) {
   return uguali;
 }
 
-module.exports = { verifica, confronta };
+module.exports = { verifica, confronta, confrontaTutto };

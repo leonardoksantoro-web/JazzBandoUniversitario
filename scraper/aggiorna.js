@@ -38,7 +38,7 @@ async function get(url, opt = {}) {
   applica(out.bandi, letti);
   // con gli SSD letti dai PDF la deduplica riconosce altri doppioni; quelli ancora senza SSD li apre doppioni.js
   out.bandi = c.deduplica(out.bandi);
-  const uguali = await verifica(out.bandi, { UA });
+  const uguali = await verifica(out.bandi, { UA, dettaglio: process.argv.includes('--dettaglio') });
   out.bandi = c.deduplica(out.bandi, uguali);
   const dir = path.join(__dirname, '..', 'data');
   fs.mkdirSync(dir, { recursive: true });
