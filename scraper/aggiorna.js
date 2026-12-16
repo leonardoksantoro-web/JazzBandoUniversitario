@@ -42,8 +42,10 @@ async function get(url, opt = {}) {
   out.bandi = c.deduplica(out.bandi, uguali);
   const dir = path.join(__dirname, '..', 'data');
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, 'bandi.json'), JSON.stringify(out));
-  fs.writeFileSync(path.join(dir, 'bandi.js'), 'window.JAZZBANDO_SNAPSHOT=' + JSON.stringify(out) + ';\n');
+  // la copia su GitHub non porta dati di persone (referente, email, descrizione che li cita): restano solo nei dati serviti da n8n
+  const copia = JSON.stringify({ ...out, bandi: out.bandi.map(({ referente, contatto, descrizione, ...b }) => b) });
+  fs.writeFileSync(path.join(dir, 'bandi.json'), copia);
+  fs.writeFileSync(path.join(dir, 'bandi.js'), 'window.JAZZBANDO_SNAPSHOT=' + copia + ';\n');
   console.log(out.oggi, 'bandi attivi:', out.bandi.length, JSON.stringify(out.fonti));
 
   if (process.argv.includes('--invia')) {
