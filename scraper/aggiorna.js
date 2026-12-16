@@ -52,7 +52,7 @@ async function get(url, opt = {}) {
     console.log('letture PDF inviate a n8n:', Object.keys(mappa).length, 'risposta', r3.status, await r3.text());
     // albi d'ateneo: n8n usa solo quelli che dal server falliscono (IP bloccato)
     const albi = out.bandi.filter(b => b.id.startsWith('albo-'));
-    const r2 = await fetch(N8N + '-ingest', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-jazzbando-token': process.env.JAZZBANDO_INGEST_TOKEN || '' }, body: JSON.stringify({ fonte: 'ALBI', bandi: albi }) });
+    const r2 = await fetch(N8N + '-ingest', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-jazzbando-token': process.env.JAZZBANDO_INGEST_TOKEN || '' }, body: JSON.stringify({ fonte: 'ALBI', bandi: albi, albi: Object.entries(out.fonti).filter(([k, v]) => k.startsWith('Albo ') && v.ok).map(([k]) => k.slice(5)) }) });
     console.log('albi inviati a n8n:', albi.length, 'risposta', r2.status, await r2.text());
   }
 })().catch(e => { console.error(e); process.exit(1); });

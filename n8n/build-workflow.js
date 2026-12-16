@@ -61,12 +61,17 @@ const S = (v, n) => typeof v === 'string' ? v.slice(0, n) : null;
 const validi = body.bandi.slice(0, 5000).filter(b => b && typeof b.id === 'string' && b.id.startsWith(albi ? 'albo-' : 'pica-') && /^\\d{4}-\\d{2}-\\d{2}$/.test(b.scadenza) && typeof b.url === 'string' && b.url.startsWith(albi ? 'https://' : 'https://pica.cineca.it/'));
 const pica = validi.map(b => ({ id: S(b.id, 200), fonte: albi ? S(b.fonte, 40) : 'PICA', titolo: S(b.titolo, 600), tipo: S(b.tipo, 60), ateneo: S(b.ateneo, 120), regione: S(b.regione, 40), dipartimento: S(b.dipartimento, 160), area: S(b.area, 120), ssd: Array.isArray(b.ssd) ? b.ssd.filter(x => typeof x === 'string').slice(0, 10).map(x => x.slice(0, 20)) : [], scadenza: b.scadenza, ora: S(b.ora, 5), pubblicato: S(b.pubblicato, 10), posti: Number.isFinite(b.posti) ? b.posti : null, referente: S(b.referente, 80), contatto: S(b.contatto, 120), descrizione: S(b.descrizione, 700), url: b.url, urlFonte: albi && typeof b.urlFonte === 'string' && b.urlFonte.startsWith('https://') ? b.urlFonte.slice(0, 500) : b.url }));
 if (albi) {
-  // albi che bloccano l'IP del server: li manda il PC. Entrano solo quelli falliti sul server.
-  sd.albiLocali = pica;
+  // albi che il server non legge (IP bloccato o albi Python): li mandano la VPS e il PC.
+  // body.albi = slug letti bene in questo invio: si sostituiscono solo quelli, gli altri restano (VPS e PC non si cancellano a vicenda).
+  const coperti = Array.isArray(body.albi) ? body.albi.filter(s => typeof s === 'string' && /^[a-z0-9-]{2,40}$/.test(s)).map(s => 'albo-' + s + '-') : null;
+  const tieni = coperti ? (sd.albiLocali || []).filter(b => !coperti.some(p => b.id.startsWith(p)) && !pica.some(x => x.id === b.id)) : [];
+  sd.albiLocali = [...tieni, ...pica];
   sd.albiAggiornato = new Date().toISOString();
   const falliti = Object.entries(sd.fonti || {}).filter(([k, v]) => k.startsWith('Albo ') && !v.ok).map(([k]) => 'albo-' + k.slice(5) + '-');
+  const locale = p => falliti.includes(p) || !(sd.albiServer || []).includes(p);
   const daPC = pica.filter(b => falliti.some(p => b.id.startsWith(p)) || !(sd.albiServer || []).some(p => b.id.startsWith(p)));
-  sd.bandi = [...(sd.bandi || []).filter(b => !daPC.some(x => x.id === b.id)), ...daPC].sort((a, b) => a.scadenza.localeCompare(b.scadenza));
+  const vecchi = (coperti || []).filter(locale);
+  sd.bandi = [...(sd.bandi || []).filter(b => !daPC.some(x => x.id === b.id) && !vecchi.some(p => b.id.startsWith(p))), ...daPC].sort((a, b) => a.scadenza.localeCompare(b.scadenza));
   return [{ json: { ok: true, ricevuti: body.bandi.length, salvati: daPC.length } }];
 }
 sd.pica = pica;
