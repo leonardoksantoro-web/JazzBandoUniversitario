@@ -21,11 +21,13 @@ Questi atenei proteggono il sito dei bandi con un captcha o un sistema anti-bot.
 
 ## Bloccati solo dai server (non captcha)
 
-Questi siti rispondono 403 agli IP dei server (n8n) ma funzionano dal PC: i loro bandi arrivano con `node scraper/aggiorna.js --invia`.
+Il giro giornaliero gira su due server: n8n (Hostinger) e una VPS Oracle in Italia, che lancia `node scraper/aggiorna.js --invia`. Alcuni siti bloccano gli IP dei server ma funzionano da una connessione di casa. Il blocco non si aggira: questi bandi entrano solo quando lo script gira da un PC.
 
-| Ateneo | Verificato il |
-|---|---|
-| Università di Milano | 2026-12-15 |
-| Università di Milano-Bicocca | 2026-12-15 |
+| Ateneo | Server bloccato | Funziona da | Verificato il |
+|---|---|---|---|
+| Università di Milano | n8n (403) | VPS Oracle, PC | 2026-12-15 |
+| Università di Milano-Bicocca | n8n (403) | VPS Oracle, PC | 2026-12-15 |
+| Università Roma Tre | n8n e VPS Oracle (403) | PC | 2026-12-16 |
+| Università di Cassino e del Lazio Meridionale | VPS Oracle (pagina senza l'elenco dei concorsi) | PC | 2026-12-16 |
 
 Se un ateneo toglie la protezione o pubblica i bandi in un formato aperto (API, feed RSS), si può aggiungere un albo in `scraper/albi/` (JavaScript) o `scraper/albi-py/` (Python con Scrapling).
