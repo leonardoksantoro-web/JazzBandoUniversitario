@@ -4,7 +4,7 @@ import re
 from scrapling.fetchers import Fetcher
 from _comune import data, testo, SCARTA
 
-SLUG = 'unict-dottorato'
+SLUG = 'dott-unict'
 ENTE = 'Università di Catania'
 BASE = 'https://www.unict.it'
 PAGINA = BASE + '/bandi/post-laurea/dottorati-di-ricerca'

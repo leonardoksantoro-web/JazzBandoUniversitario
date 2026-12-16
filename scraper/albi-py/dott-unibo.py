@@ -6,7 +6,7 @@ import re, time, datetime
 from scrapling.fetchers import Fetcher
 from _comune import data, testo
 
-SLUG = 'unibo-dottorato'
+SLUG = 'dott-unibo'
 ENTE = 'Università di Bologna'
 BASE = 'https://www.unibo.it/it/studiare/dottorati-master-specializzazioni-e-altra-formazione/dottorati/'
 

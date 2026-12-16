@@ -5,7 +5,7 @@ import re
 from scrapling.fetchers import Fetcher
 from _comune import data, testo
 
-SLUG = 'polito-dottorato'
+SLUG = 'dott-polito'
 ENTE = 'Politecnico di Torino'
 BASE = 'https://www.polito.it'
 PAGINA = BASE + '/didattica/dottorato-di-ricerca/ammissione-al-dottorato/ammissione/bando-di-concorso'

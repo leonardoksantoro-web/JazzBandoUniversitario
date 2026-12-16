@@ -5,7 +5,7 @@ import re
 from scrapling.fetchers import Fetcher
 from _comune import data, testo, SCARTA
 
-SLUG = 'unifi-dottorato'
+SLUG = 'dott-unifi'
 ENTE = 'Università di Firenze'
 BASE = 'https://www.unifi.it'
 PAGINA = BASE + '/it/studia-con-noi/cosa-studiare/dottorati-master-e-scuole-di-specializzazione/dottorati-di-ricerca-0'

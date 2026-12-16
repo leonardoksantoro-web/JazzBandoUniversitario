@@ -6,7 +6,7 @@ import re, time
 from scrapling.fetchers import Fetcher
 from _comune import data, testo, SCARTA
 
-SLUG = 'unicampania-dipartimenti'
+SLUG = 'dip-unicampania'
 ENTE = 'Università della Campania Luigi Vanvitelli'
 FONTE = 'Dipartimenti Vanvitelli'
 BASE = 'https://www.pubblicazioni.unicampania.it'

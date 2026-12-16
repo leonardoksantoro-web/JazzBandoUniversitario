@@ -5,7 +5,7 @@ import re, time, datetime
 from scrapling.fetchers import Fetcher
 from _comune import testo, SCARTA
 
-SLUG = 'unito-dottorato'
+SLUG = 'dott-unito'
 ENTE = 'Università di Torino'
 BASE = 'https://www.dottorato.unito.it'
 HOME = BASE + '/do/home.pl'

@@ -95,4 +95,10 @@ assert.strictEqual(c.tipo('Incarichi di lavoro autonomo per attività di tutorat
 // 'affidamento di una borsa' è una borsa, non una docenza
 assert.strictEqual(c.tipo("decreto-bando per l'affidamento di 1 borsa di studio"), 'Borsa di ricerca');
 assert.strictEqual(c.tipo('affidamento incarico di insegnamento'), 'Docenza a contratto');
+// n8n riconosce gli albi dal prefisso 'albo-<slug>-': nessuno slug può iniziare con un altro slug + '-'
+{
+  const py = require('fs').readdirSync(require('path').join(__dirname, 'albi-py')).filter(f => /^[a-z0-9-]+\.py$/.test(f) && f !== 'run.py').map(f => f.slice(0, -3));
+  const tutti = [...require('./albi').ALBI.map(a => a.slug), ...py];
+  for (const a of tutti) for (const b of tutti) assert.ok(a === b || !b.startsWith(a + '-'), 'slug in conflitto: ' + a + ' / ' + b);
+}
 console.log('ok: tutti i controlli passati');

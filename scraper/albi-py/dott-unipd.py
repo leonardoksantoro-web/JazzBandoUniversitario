@@ -5,7 +5,7 @@ import re, time, datetime
 from scrapling.fetchers import Fetcher
 from _comune import data, testo, SCARTA
 
-SLUG = 'unipd-dottorato'
+SLUG = 'dott-unipd'
 ENTE = 'Università di Padova'
 BASE = 'https://www.unipd.it'
 INDICE = BASE + '/dottorato/bandi-graduatorie'

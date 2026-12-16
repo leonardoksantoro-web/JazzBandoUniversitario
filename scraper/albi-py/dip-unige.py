@@ -5,7 +5,7 @@ una scuola o un centro; gli atti degli uffici centrali arrivano già da MUR e PI
 import re
 from _titulus6 import titulus6
 
-SLUG = 'unige-dipartimenti'
+SLUG = 'dip-unige'
 ENTE = 'Università di Genova'
 FONTE = 'Dipartimenti UniGe'
 STRUTTURA = re.compile(r'(Dipartimento|Scuola|Centro)\b.*$', re.I)

@@ -8,7 +8,7 @@ from scrapling.fetchers import Fetcher
 from _comune import data, testo, SCARTA
 from _pdf import testo_pdf
 
-SLUG = 'unito-dipartimenti'
+SLUG = 'dip-unito'
 ENTE = 'Università di Torino'
 FONTE = 'Dipartimenti Unito'
 # host CampusNet → nome del dipartimento (le Scuole sono passate a Drupal e non hanno più /do/bandi.pl)
