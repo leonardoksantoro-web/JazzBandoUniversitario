@@ -21,7 +21,7 @@ Questi atenei proteggono il sito dei bandi con un captcha o un sistema anti-bot.
 
 ## Bloccati solo dai server (non captcha)
 
-Il giro giornaliero gira su due server: n8n (Hostinger) e una VPS Oracle in Italia, che lancia `node scraper/aggiorna.js --invia`. Alcuni siti bloccano gli IP dei server ma funzionano da una connessione di casa. Il blocco non si aggira: questi bandi entrano solo quando lo script gira da un PC.
+Il giro giornaliero gira su due server: n8n (Hostinger) e una VPS Oracle in Italia, che lancia `node scraper/aggiorna.js --invia`. Alcuni siti bloccano gli IP dei server ma funzionano da una connessione di casa. Il blocco non si aggira: Roma Tre e Cassino li legge `node scraper/albi-pc.js` da un PC con connessione di casa.
 
 | Ateneo | Server bloccato | Funziona da | Verificato il |
 |---|---|---|---|
