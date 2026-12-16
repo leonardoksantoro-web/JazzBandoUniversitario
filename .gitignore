@@ -7,3 +7,5 @@ node_modules/
 review/
 scraper/.cache-pdf.json
 __pycache__/
+scraper/albi-py/.cache-scadenze.json
+scraper/.cache-doppioni.json

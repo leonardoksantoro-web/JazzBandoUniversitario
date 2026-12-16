@@ -67,13 +67,25 @@ assert.strictEqual(c.tipo('Incarico di ricerca su machine learning - Tutor: Prof
 assert.strictEqual(c.tipo('Bando per attività di tutorato didattico'), 'Tutorato');
 assert.strictEqual(c.tipo('Incarico di lavoro autonomo occasionale per il master in ingegneria della ricerca'), 'Collaborazione');
 assert.strictEqual(c.tipo('Incarichi di lavoro autonomo per attività di tutorato'), 'Tutorato');
-// deduplica: senza SSD da un lato, uno a uno per fonte; SSD diversi restano distinti
+// deduplica: senza SSD restano entrambi, salvo conferma di doppioni.js (uno a uno)
 {
-  const B = (fonte, ssd = [], tipo = 'Contratto di ricerca', scadenza = '2026-12-30') => ({ ateneo: 'Università Bocconi', scadenza, tipo, ssd, fonte, url: fonte });
-  assert.strictEqual(c.deduplica([B('MUR', ['ECON-01/A']), B('MUR', ['ECON-04/A']), B('Albo Bocconi'), B('Albo Bocconi')]).length, 2);
-  assert.strictEqual(c.deduplica([B('MUR', ['ECON-01/A']), B('Albo Bocconi'), B('Albo Bocconi')]).length, 2);
-  assert.strictEqual(c.deduplica([B('MUR', ['ECON-01/A']), B('PICA', ['ECON-04/A'])]).length, 2);
-  assert.strictEqual(c.deduplica([B('MUR', ['ECON-01/A']), B('PICA', ['ECON-01/A'])]).length, 1);
-  assert.strictEqual(c.deduplica([B('MUR'), B('Albo Bocconi', [], 'Collaborazione')]).length, 2);
+  const B = (id, fonte, ssd = [], tipo = 'Contratto di ricerca') => ({ id, ateneo: 'Università Bocconi', scadenza: '2026-12-30', tipo, ssd, fonte, url: id });
+  const lista = () => [B('m1', 'MUR', ['ECON-01/A']), B('m2', 'MUR', ['ECON-04/A']), B('a1', 'Albo Bocconi'), B('a2', 'Albo Bocconi')];
+  assert.strictEqual(c.deduplica(lista()).length, 4);
+  assert.strictEqual(c.deduplica(lista(), { a1: 'm2', m2: 'a1' }).length, 3);
+  assert.strictEqual(c.deduplica([B('m1', 'MUR', ['ECON-01/A']), B('p1', 'PICA', ['ECON-04/A'])]).length, 2);
+  assert.strictEqual(c.deduplica([B('m1', 'MUR', ['ECON-01/A']), B('p1', 'PICA', ['ECON-01/A'])]).length, 1);
+  assert.strictEqual(c.candidati(lista()).length, 4);
+  assert.strictEqual(c.candidati([B('m1', 'MUR', ['X']), B('p1', 'PICA', ['Y'])]).length, 0);
+}
+// doppioni: stesso link specifico = uguali; link da una pagina elenco o nessuna prova = restano entrambi
+{
+  const { confronta } = require('./doppioni');
+  const a = { url: 'https://x.it/bando?id=1', titolo: 'Contratto di ricerca A' }, b = { url: 'https://y.it/b/7', titolo: 'Incarico B' };
+  const conta = new Map([['x.it/bando?id=1', 1], ['y.it/b/7', 1], ['x.it/bando?id=2', 1]]);
+  assert.strictEqual(confronta(a, { testo: '', link: ['x.it/bando?id=1', 'y.it/b/7'] }, b, { testo: '', link: [] }, conta).esito, 'uguali');
+  assert.strictEqual(confronta(a, { testo: '', link: ['x.it/bando?id=1', 'y.it/b/7', 'x.it/bando?id=2'] }, b, { testo: '', link: [] }, conta).esito, 'incerto');
+  assert.strictEqual(confronta(a, { testo: '', link: [] }, b, { testo: '', link: [] }, conta).esito, 'incerto');
+  assert.strictEqual(confronta(a, { testo: '', link: [] }, { ...b, url: a.url }, { testo: '', link: [] }, new Map([['x.it/bando?id=1', 2]])).esito, 'uguali');
 }
 console.log('ok: tutti i controlli passati');

@@ -1,5 +1,5 @@
 """Albo LUM Giuseppe Degennaro: lum.it/elenco-concorsi/ carica l'elenco via admin-ajax (action filtra_concorsi, stato=aperto, paginato).
-La scadenza è quasi sempre solo nel PDF del decreto di indizione: si legge con _pdf.scadenza_pdf, prima dal testo dei dettagli se c'è."""
+La scadenza è quasi sempre solo nel PDF del decreto di indizione (scansione): si legge con _pdf.scadenza_pdf e OCR locale, prima dal testo dei dettagli se c'è."""
 import re, time
 from scrapling.fetchers import Fetcher
 from _comune import data, testo, SCARTA
@@ -39,7 +39,7 @@ def raccogli(oggi):
         if not scadenza and bando and pdf < 40:
             pdf += 1
             time.sleep(0.5)
-            scadenza = scadenza_pdf(bando)
+            scadenza = scadenza_pdf(bando, ocr=True)  # decreti scansionati: OCR locale, esito in cache
         if not scadenza or scadenza < oggi:
             continue
         cid = re.search(r'\d+', v.css('div.desc_concorso')[0].attrib.get('id', '')) if v.css('div.desc_concorso') else None

@@ -157,4 +157,4 @@ function applica(bandi, cache) {
   return bandi;
 }
 
-module.exports = { arricchisci, applica, linkPdf, estrai, creditiFirecrawl };
+module.exports = { arricchisci, applica, linkPdf, estrai, creditiFirecrawl, scarica, pdfTesto, testoHtml };

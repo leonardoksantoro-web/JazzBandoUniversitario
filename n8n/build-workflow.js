@@ -26,7 +26,10 @@ const falliti = Object.entries(r.fonti).filter(([k, v]) => k.startsWith('Albo ')
 // dal PC entrano gli albi falliti sul server e quelli che il server non ha (albi Python con Scrapling)
 sd.albiServer = ALBI.map(a => 'albo-' + a.slug + '-');
 const daPC = soloAttivi(sd.albiLocali || [], r.oggi).filter(b => falliti.some(p => b.id.startsWith(p)) || !sd.albiServer.some(p => b.id.startsWith(p)));
-const bandi = deduplica([...r.bandi, ...pica, ...daPC]).sort((a, b) => a.scadenza.localeCompare(b.scadenza));
+// SSD letti dai PDF (sd.extra) e doppioni aperti e confermati dalla VPS (sd.uguali): senza conferma restano entrambi
+const ex = sd.extra || {};
+const conSSD = b => (b.ssd || []).length || !(ex[b.id] && ex[b.id].ssd && ex[b.id].ssd.length) ? b : { ...b, ssd: ex[b.id].ssd };
+const bandi = deduplica([...r.bandi, ...pica, ...daPC].map(conSSD), sd.uguali || {}).sort((a, b) => a.scadenza.localeCompare(b.scadenza));
 const vivi = new Set(r.bandi.map(b => b.id));
 for (const k of Object.keys(sd.cache)) if (!vivi.has(k)) delete sd.cache[k];
 const fonti = { ...r.fonti, PICA: { ok: pica.length > 0, bandi: pica.length, ricevuto: sd.picaAggiornato || null } };
@@ -54,6 +57,13 @@ if (body.fonte === 'PDF' && body.mappa && typeof body.mappa === 'object') {
   }
   sd.extra = extra;
   return [{ json: { ok: true, salvati: Object.keys(extra).length } }];
+}
+// DOPPIONI: coppie di bandi che la VPS ha aperto e trovato uguali ({ id: id del gemello }), usate dalla deduplica
+if (body.fonte === 'DOPPIONI' && body.uguali && typeof body.uguali === 'object') {
+  const uguali = {};
+  for (const [a, b] of Object.entries(body.uguali).slice(0, 20000)) if (typeof b === 'string' && a.length <= 200 && b.length <= 200) uguali[a] = b;
+  sd.uguali = uguali;
+  return [{ json: { ok: true, salvati: Object.keys(uguali).length } }];
 }
 const albi = body.fonte === 'ALBI';
 if (!['PICA', 'ALBI'].includes(body.fonte) || !Array.isArray(body.bandi)) return [{ json: { ok: false, errore: 'formato non valido' } }];

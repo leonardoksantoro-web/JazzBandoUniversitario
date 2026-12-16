@@ -6,6 +6,8 @@ const path = require('path');
 const { raccogli } = require('./core');
 const { ALBI } = require('./albi');
 const { arricchisci, applica } = require('./arricchisci');
+const c = require('./core');
+const { verifica } = require('./doppioni');
 // --pdf N: quanti bandi nuovi leggere dal PDF in questo giro (default 300)
 const MAX_PDF = process.argv.includes('--pdf') ? +process.argv[process.argv.indexOf('--pdf') + 1] : 300; // --pdf 0 = non leggere PDF
 
@@ -30,11 +32,14 @@ async function get(url, opt = {}) {
   try {
     const py = require('./albi-python').albiPython();
     Object.assign(out.fonti, py.fonti);
-    const c = require('./core');
     out.bandi = c.deduplica([...out.bandi, ...c.soloAttivi(py.bandi.map(c.bando), out.oggi)]).sort((x, y) => x.scadenza.localeCompare(y.scadenza));
   } catch (e) { out.fonti['Albi Python'] = { ok: false, errore: String(e.message).slice(0, 200) }; }
   const letti = await arricchisci(out.bandi, { UA, max: MAX_PDF });
   applica(out.bandi, letti);
+  // con gli SSD letti dai PDF la deduplica riconosce altri doppioni; quelli ancora senza SSD li apre doppioni.js
+  out.bandi = c.deduplica(out.bandi);
+  const uguali = await verifica(out.bandi, { UA });
+  out.bandi = c.deduplica(out.bandi, uguali);
   const dir = path.join(__dirname, '..', 'data');
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'bandi.json'), JSON.stringify(out));
@@ -50,6 +55,8 @@ async function get(url, opt = {}) {
     const mappa = Object.fromEntries(Object.entries(letti).filter(([id, e]) => vivi.has(id) && !e.errore && (e.tipo || e.ssd?.length || e.dipartimento || e.area)).map(([id, e]) => [id, { tipo: e.tipo, ssd: e.ssd, dipartimento: e.dipartimento, area: e.area }]));
     const r3 = await fetch(N8N + '-ingest', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-jazzbando-token': process.env.JAZZBANDO_INGEST_TOKEN || '' }, body: JSON.stringify({ fonte: 'PDF', mappa }) });
     console.log('letture PDF inviate a n8n:', Object.keys(mappa).length, 'risposta', r3.status, await r3.text());
+    const r4 = await fetch(N8N + '-ingest', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-jazzbando-token': process.env.JAZZBANDO_INGEST_TOKEN || '' }, body: JSON.stringify({ fonte: 'DOPPIONI', uguali }) });
+    console.log('doppioni confermati inviati a n8n:', Object.keys(uguali).length / 2, 'risposta', r4.status, await r4.text());
     // albi d'ateneo: n8n usa solo quelli che dal server falliscono (IP bloccato)
     const albi = out.bandi.filter(b => b.id.startsWith('albo-'));
     const r2 = await fetch(N8N + '-ingest', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-jazzbando-token': process.env.JAZZBANDO_INGEST_TOKEN || '' }, body: JSON.stringify({ fonte: 'ALBI', bandi: albi, albi: Object.entries(out.fonti).filter(([k, v]) => k.startsWith('Albo ') && v.ok).map(([k]) => k.slice(5)) }) });

@@ -369,26 +369,36 @@ function oggiRoma(d = new Date()) {
 }
 
 // Stesso bando su due fonti (es. MUR e PICA): stesso ateneo, scadenza, tipo e settori. Tiene il più ricco.
-function deduplica(lista) {
+// Stesso bando da più fonti: stesso ateneo, scadenza, tipo e SSD. Il primo resta, gli altri diventano altriLink.
+// uguali: { id: id del gemello } per le coppie senza SSD che scraper/doppioni.js ha aperto e confermato uguali.
+// Senza conferma due bandi restano entrambi: un doppione in più è meglio di un bando sparito.
+function deduplica(lista, uguali = {}) {
   const visti = new Map();
-  // senza SSD da un lato: stesso ateneo, scadenza e tipo da un'altra fonte; uno a uno per fonte, così due bandi gemelli restano due
-  const simili = new Map();
+  const tenuti = new Map();
   const out = [];
   for (const b of lista) {
     const k = b.ssd.length ? [b.ateneo, b.scadenza, b.tipo, b.ssd.slice().sort().join(',')].join('|') : null;
     let prima = k && visti.get(k);
     if (prima && prima.fonte === b.fonte) prima = null;
-    const k2 = [b.ateneo, b.scadenza, b.tipo].join('|');
-    if (!prima) {
-      const c = (simili.get(k2) || []).find(x => x.b.fonte !== b.fonte && (!x.b.ssd.length || !b.ssd.length) && !x.fonti.has(b.fonte));
-      if (c) { c.fonti.add(b.fonte); prima = c.b; }
-    }
-    if (prima) { prima.altriLink = [...(prima.altriLink || []), { fonte: b.fonte, url: b.url }]; continue; }
+    if (!prima && uguali[b.id] && tenuti.get(uguali[b.id])?.fonte !== b.fonte) prima = tenuti.get(uguali[b.id]);
+    if (prima) { prima.altriLink = [...(prima.altriLink || []), { fonte: b.fonte, url: b.url }, ...(b.altriLink || [])]; continue; }
     if (k && !visti.get(k)) visti.set(k, b);
-    simili.set(k2, [...(simili.get(k2) || []), { b, fonti: new Set() }]);
+    tenuti.set(b.id, b);
     out.push(b);
   }
   return out;
+}
+
+// Possibili doppioni da aprire: fonti diverse, stesso ateneo, scadenza e tipo, almeno uno senza SSD.
+function candidati(lista) {
+  const gruppi = new Map();
+  for (const b of lista) { const k = [b.ateneo, b.scadenza, b.tipo].join('|'); gruppi.set(k, [...(gruppi.get(k) || []), b]); }
+  const coppie = [];
+  for (const g of gruppi.values()) for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) {
+    const [a, b] = [g[i], g[j]];
+    if (a.fonte !== b.fonte && (!a.ssd.length || !b.ssd.length)) coppie.push([a, b]);
+  }
+  return coppie;
 }
 
 // Toglie i bandi scaduti: resta solo ciò che scade oggi o dopo (ora di Roma).
@@ -419,4 +429,4 @@ async function raccogli(get, { fonti = ['MUR', 'bandiuniversita.it', 'PICA'], ca
   return { aggiornato: new Date().toISOString(), oggi, fonti: stato, bandi };
 }
 
-if (typeof module !== 'undefined') module.exports = { decodifica, pulisciNome, raccogli, soloAttivi, oggiRoma, deduplica, bando, parseListaMUR, parseDettaglioMUR, parsePICA, ateneo, tipo, settori, area, dipartimento, referente, REGIONI, TIPI, AREE, PICA };
+if (typeof module !== 'undefined') module.exports = { decodifica, pulisciNome, raccogli, soloAttivi, oggiRoma, deduplica, candidati, bando, parseListaMUR, parseDettaglioMUR, parsePICA, ateneo, tipo, settori, area, dipartimento, referente, REGIONI, TIPI, AREE, PICA };
