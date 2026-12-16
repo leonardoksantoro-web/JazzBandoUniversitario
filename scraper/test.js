@@ -67,4 +67,13 @@ assert.strictEqual(c.tipo('Incarico di ricerca su machine learning - Tutor: Prof
 assert.strictEqual(c.tipo('Bando per attività di tutorato didattico'), 'Tutorato');
 assert.strictEqual(c.tipo('Incarico di lavoro autonomo occasionale per il master in ingegneria della ricerca'), 'Collaborazione');
 assert.strictEqual(c.tipo('Incarichi di lavoro autonomo per attività di tutorato'), 'Tutorato');
+// deduplica: senza SSD da un lato, uno a uno per fonte; SSD diversi restano distinti
+{
+  const B = (fonte, ssd = [], tipo = 'Contratto di ricerca', scadenza = '2026-12-30') => ({ ateneo: 'Università Bocconi', scadenza, tipo, ssd, fonte, url: fonte });
+  assert.strictEqual(c.deduplica([B('MUR', ['ECON-01/A']), B('MUR', ['ECON-04/A']), B('Albo Bocconi'), B('Albo Bocconi')]).length, 2);
+  assert.strictEqual(c.deduplica([B('MUR', ['ECON-01/A']), B('Albo Bocconi'), B('Albo Bocconi')]).length, 2);
+  assert.strictEqual(c.deduplica([B('MUR', ['ECON-01/A']), B('PICA', ['ECON-04/A'])]).length, 2);
+  assert.strictEqual(c.deduplica([B('MUR', ['ECON-01/A']), B('PICA', ['ECON-01/A'])]).length, 1);
+  assert.strictEqual(c.deduplica([B('MUR'), B('Albo Bocconi', [], 'Collaborazione')]).length, 2);
+}
 console.log('ok: tutti i controlli passati');

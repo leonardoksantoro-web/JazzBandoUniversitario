@@ -36,10 +36,20 @@ def raccogli(oggi):
             titolo = ' – '.join(x for x in [tipo, testo(progetto), posizione, descr] if x)
             if not titolo or SCARTA.search(titolo):
                 continue
+            # tipi di legge, come li scrive il portale MUR (serve alla deduplica)
+            if q == '?type=r':
+                tipo_certo = 'Contratto di ricerca'
+            elif q == '?type=c' and re.search(r'22-?TER', titolo, re.I):
+                tipo_certo = 'Incarico di ricerca'
+            elif q == '' and re.search(r'assistant professor', titolo, re.I):
+                tipo_certo = 'Ricercatore (RTT/RTD)'
+            else:
+                tipo_certo = None
             out.append({
                 'id': f'albo-{SLUG}-{id_}', 'fonte': 'Albo Bocconi', 'ente': ENTE, 'titolo': titolo[:300],
                 'scadenza': scadenza, 'url': f'{BASE}?id={id_}', 'urlFonte': BASE + q,
                 'pubblicato': data(pub[1]) if pub else '', 'extra': 'Job Market Bocconi',
+                **({'tipoCerto': tipo_certo} if tipo_certo else {}),
             })
     if not righe_tot:
         raise RuntimeError('Albo Bocconi: nessuna riga nel Job Market, struttura cambiata?')

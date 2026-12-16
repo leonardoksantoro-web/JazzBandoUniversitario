@@ -371,12 +371,21 @@ function oggiRoma(d = new Date()) {
 // Stesso bando su due fonti (es. MUR e PICA): stesso ateneo, scadenza, tipo e settori. Tiene il più ricco.
 function deduplica(lista) {
   const visti = new Map();
+  // senza SSD da un lato: stesso ateneo, scadenza e tipo da un'altra fonte; uno a uno per fonte, così due bandi gemelli restano due
+  const simili = new Map();
   const out = [];
   for (const b of lista) {
     const k = b.ssd.length ? [b.ateneo, b.scadenza, b.tipo, b.ssd.slice().sort().join(',')].join('|') : null;
-    const prima = k && visti.get(k);
-    if (prima && prima.fonte !== b.fonte) { prima.altriLink = [...(prima.altriLink || []), { fonte: b.fonte, url: b.url }]; continue; }
-    if (k && !prima) visti.set(k, b);
+    let prima = k && visti.get(k);
+    if (prima && prima.fonte === b.fonte) prima = null;
+    const k2 = [b.ateneo, b.scadenza, b.tipo].join('|');
+    if (!prima) {
+      const c = (simili.get(k2) || []).find(x => x.b.fonte !== b.fonte && (!x.b.ssd.length || !b.ssd.length) && !x.fonti.has(b.fonte));
+      if (c) { c.fonti.add(b.fonte); prima = c.b; }
+    }
+    if (prima) { prima.altriLink = [...(prima.altriLink || []), { fonte: b.fonte, url: b.url }]; continue; }
+    if (k && !visti.get(k)) visti.set(k, b);
+    simili.set(k2, [...(simili.get(k2) || []), { b, fonti: new Set() }]);
     out.push(b);
   }
   return out;
