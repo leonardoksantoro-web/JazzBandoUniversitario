@@ -92,4 +92,7 @@ assert.strictEqual(c.tipo('Incarichi di lavoro autonomo per attività di tutorat
   assert.strictEqual(confrontaTutto(a, { docs: ['pagina', 'Bando codice concorso RTT2026X'], link: [] }, b, { docs: ['codice concorso RTT2026X'], link: [] }, conta).esito, 'uguali');
   assert.strictEqual(confrontaTutto(a, { docs: ['pagina'], link: [] }, b, { docs: ['altro'], link: [] }, conta).esito, 'incerto');
 }
+// 'affidamento di una borsa' è una borsa, non una docenza
+assert.strictEqual(c.tipo("decreto-bando per l'affidamento di 1 borsa di studio"), 'Borsa di ricerca');
+assert.strictEqual(c.tipo('affidamento incarico di insegnamento'), 'Docenza a contratto');
 console.log('ok: tutti i controlli passati');
