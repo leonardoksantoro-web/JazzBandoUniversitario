@@ -4,7 +4,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 
 function albiPython(slugs = []) {
-  const r = spawnSync('uv', ['run', '--no-project', '--quiet', '--with', 'scrapling[fetchers]', '--with', 'tzdata', 'python', path.join(__dirname, 'albi-py', 'run.py'), ...slugs],
+  const r = spawnSync('uv', ['run', '--no-project', '--quiet', '--with', 'scrapling[fetchers]', '--with', 'tzdata', '--with', 'pymupdf', 'python', path.join(__dirname, 'albi-py', 'run.py'), ...slugs],
     { maxBuffer: 200e6, timeout: 30 * 60000, env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
   if (r.error || r.status !== 0) throw new Error('albi Python non riusciti: ' + (r.error?.message || r.stderr?.toString() || '').slice(-400));
   const righe = r.stdout.toString('utf8').trim().split('\n');

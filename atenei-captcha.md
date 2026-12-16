@@ -16,8 +16,10 @@ Questi atenei proteggono il sito dei bandi con un captcha o un sistema anti-bot.
 | Ateneo | Motivo | Verificato il |
 |---|---|---|
 | Università per Stranieri di Siena | il sito dei bandi (online.unistrasi.it) non risponde | 2026-12-15 |
-| IUL Università Telematica | certificato SSL non valido: non si disattiva la verifica | 2026-12-15 |
-| Gran Sasso Science Institute | certificato SSL incompleto e nessun albo Titulus: non si disattiva la verifica | 2026-12-15 |
+| Università eCampus | robots.txt vieta la cartella dei PDF dei bandi; arriva da PICA | 2026-12-16 |
+| Università Pegaso | solo manifestazioni di interesse permanenti, senza scadenza; arriva da PICA | 2026-12-16 |
+| Universitas Mercatorum | scadenze in tabella, nessun bando aperto oggi; i concorsi docenti arrivano da PICA | 2026-12-16 |
+| Università Niccolò Cusano | nessun elenco di bandi propri | 2026-12-16 |
 
 ## Bloccati solo dai server (non captcha)
 
