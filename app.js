@@ -309,7 +309,7 @@ function disegnaElenco() {
         <span class="titolo">${evidenzia(b.titolo)}<span class="vh">, ${scadeTesto(b)}, il ${dataIt(b.scadenza)}</span></span>
         <span class="dove">${evidenzia(b.ateneo)}${b.dipartimento ? ', ' + evidenzia(b.dipartimento) : ''}</span>
         <span class="protocollo">${protocollo(b)}${b.pubblicato ? `, <span style="white-space:nowrap">affisso il ${esc(dataIt(b.pubblicato))}</span>` : ''}</span>
-        <span class="etichette"><span class="etichetta tipo">${esc(b.tipo)}</span>${b.regione !== ENTI ? `<span class="etichetta">${esc(b.regione)}</span>` : ''}${(b.ssd || []).slice(0, 2).map(s => `<span class="etichetta">${esc(s)}</span>`).join('')}</span>
+        <span class="etichette"><span class="etichetta tipo">${esc(b.tipo)}</span>${b.regione !== ENTI ? `<span class="etichetta regione">${esc(b.regione)}</span>` : ''}${(b.ssd || []).slice(0, 2).map(s => `<span class="etichetta">${esc(s)}</span>`).join('')}</span>
       </span>
     </button></li>`).join('');
   const restano = lista.length - stato.mostra;
@@ -395,7 +395,7 @@ function eventi() {
   $('#q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => filtra(() => { stato.q = e.target.value.trim(); }), 180); });
   $('#cerca').addEventListener('submit', e => e.preventDefault());
   document.addEventListener('click', e => {
-    const el = e.target.closest('[data-tipo],[data-regione],[data-togli],[data-azzera],[data-chiudi],[data-togli-disciplina],.riga,#altri,#mostra-mappa');
+    const el = e.target.closest('[data-tipo],[data-regione],[data-togli],[data-azzera],[data-chiudi],[data-togli-disciplina],[data-vai-mappa],.riga,#altri,#mostra-mappa');
     if (!el) return;
     if (el.dataset.tipo) filtra(() => stato.tipi.has(el.dataset.tipo) ? stato.tipi.delete(el.dataset.tipo) : stato.tipi.add(el.dataset.tipo));
     else if (el.dataset.regione) filtra(() => { stato.regione = stato.regione === el.dataset.regione ? '' : el.dataset.regione; });
@@ -405,6 +405,7 @@ function eventi() {
     else if ('chiudi' in el.dataset) chiudi();
     else if (el.classList.contains('riga')) apri(el.dataset.id);
     else if (el.id === 'altri') { stato.mostra += PASSO; disegnaElenco(); }
+    else if ('vaiMappa' in el.dataset) { const m = $('#mappa-box'); if (getComputedStyle(m).display === 'none') { m.classList.add('aperta'); $('#mostra-mappa').setAttribute('aria-expanded', true); } chiudi(); if (stretto.matches) $('#menu').open = false; }
     else if (el.id === 'mostra-mappa') { const m = $('#mappa-box'); const on = m.classList.toggle('aperta'); el.setAttribute('aria-expanded', on); }
   });
   $('#f-regione').addEventListener('change', e => filtra(() => { stato.regione = e.target.value; }));
@@ -437,8 +438,11 @@ function quando(iso) {
   return g === oggi ? `oggi alle ${ora}` : `il ${dataIt(g)} alle ${ora}`;
 }
 
+const stretto = matchMedia('(max-width: 900px)');
 (async () => {
   for (const p of document.querySelectorAll('#mappa path[id]')) { p.setAttribute('tabindex', '0'); p.setAttribute('role', 'button'); p.append(document.createElementNS('http://www.w3.org/2000/svg', 'title')); }
+  // su telefono il menu della famiglia Jazz parte chiuso
+  if (stretto.matches) $('#menu').open = false;
   leggiHash();
   eventi();
   const mostra = (dati, nota) => {

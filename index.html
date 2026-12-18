@@ -6,20 +6,43 @@
 <title>JazzBandoUniversitario · tutti i bandi universitari aperti in Italia</title>
 <meta name="description" content="Strumento open source e gratuito: i bandi aperti di tutte le università italiane (dottorati, post-doc, contratti di ricerca, RTT, docenza, tutorato) in un solo posto, filtrabili per tipo, regione, ateneo e area.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="assets/fonts/titillium-web-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="disco" viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="#fff"/><circle cx="24" cy="24" r="15" fill="currentColor"/><circle cx="24" cy="24" r="9.5" fill="none" stroke="#fff" stroke-width="1.2" opacity=".55"/><circle cx="24" cy="24" r="2.6" fill="#fff"/></symbol>
+</svg>
+<div class="guscio">
+<aside class="barra" aria-label="Famiglia Jazz">
+  <a class="marchio" href="./" aria-label="Jazz, Bando Universitario: torna all'inizio"><svg class="disco-marchio" aria-hidden="true"><use href="#disco"/></svg><span>Jazz <span class="marchio-app">Bando Universitario</span></span></a>
+  <details class="menu" id="menu" open>
+    <summary>Menu</summary>
+    <ul class="app-elenco" aria-label="App della famiglia Jazz">
+      <li><a class="app-voce" href="./" aria-current="page"><svg class="disco-app" aria-hidden="true"><use href="#disco"/></svg><span>Bando Universitario<small>JAZZ 001</small></span></a></li>
+      <li><span class="app-voce futura"><svg class="disco-app" aria-hidden="true"><use href="#disco"/></svg><span>CRM<small>JAZZ 002 · presto</small></span></span></li>
+      <li><span class="app-voce futura"><svg class="disco-app" aria-hidden="true"><use href="#disco"/></svg><span>Grant<small>JAZZ 003 · presto</small></span></span></li>
+    </ul>
+    <nav class="barra-nav" aria-label="In questa app">
+      <a href="#elenco">Tutti i bandi</a>
+      <a href="#mappa-box" data-vai-mappa>Mappa per regione</a>
+      <a href="#piede">Fonti e licenze</a>
+      <a href="https://github.com/leonardoksantoro-web/JazzBandoUniversitario">Codice su GitHub</a>
+    </nav>
+  </details>
+  <p class="barra-piede">Open source, licenza MIT</p>
+</aside>
+<div class="app">
 <header class="testata">
   <div class="testata-dentro">
     <div>
-      <h1 class="marchio">JazzBando<span>Universitario</span></h1>
+      <h1 class="titolo-vista">Bandi universitari aperti</h1>
       <p class="stato-dati" id="stato-dati" aria-live="polite">Carico i bandi aperti…</p>
     </div>
     <form class="cerca" id="cerca" role="search">
       <label class="vh" for="q">Cerca nei bandi</label>
       <svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-      <input id="q" type="search" autocomplete="off" placeholder="Cerca una parola: tema, settore, ateneo, dipartimento…">
+      <input id="q" type="search" autocomplete="off" placeholder="Cerca: tema, settore, ateneo, dipartimento">
     </form>
     <button type="button" class="apri-filtri" id="apri-filtri" aria-controls="filtri" aria-expanded="false"><svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filtri<span id="n-filtri"></span></button>
   </div>
@@ -124,13 +147,15 @@
   </aside>
 </main>
 
-<footer class="piede">
+<footer class="piede" id="piede">
   <div class="piede-dentro">
-    <p><strong>JazzBandoUniversitario</strong> è uno strumento gratuito e open source. Raccoglie in automatico i bandi dal portale bandi del MUR, dalle piattaforme PICA Cineca degli atenei e da bandiuniversita.it e dagli albi online di 14 atenei. I bandi scaduti spariscono da soli. Codice sul <a href="https://github.com/leonardoksantoro-web/JazzBandoUniversitario">repository GitHub</a>, con licenza MIT.</p>
+    <p><strong>JazzBandoUniversitario</strong> è uno strumento gratuito e open source. Raccoglie in automatico i bandi dal portale bandi del MUR, dalle piattaforme PICA Cineca degli atenei e da bandiuniversita.it e dagli albi online di oltre 90 atenei, dalle pagine dei dottorati e dai siti dei dipartimenti. I bandi scaduti spariscono da soli. Codice sul <a href="https://github.com/leonardoksantoro-web/JazzBandoUniversitario">repository GitHub</a>, con licenza MIT.</p>
     <p>Elenco dei dipartimenti: <a href="https://indicepa.gov.it">IndicePA</a> (AgID), licenza <a href="https://creativecommons.org/licenses/by/4.0/deed.it">CC BY 4.0</a>. Settori concorsuali e scientifico-disciplinari: MUR.</p>
     <p>Non è un sito ufficiale: fa fede solo il bando pubblicato dall’ateneo.</p>
   </div>
 </footer>
+</div>
+</div>
 <script src="data/riferimenti.js"></script>
 <script src="data/bandi.js"></script>
 <script src="app.js"></script>
