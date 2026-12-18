@@ -1,68 +1,72 @@
 ---
-name: JazzBandoUniversitario
-description: Tutti i bandi universitari aperti in Italia, come un albo ufficiale finalmente leggibile.
+name: Jazz
+description: Una famiglia di app open source sotto un'etichetta sola. App di lavoro pulite, il jazz vive nel blu Blue Note e nell'etichetta del disco.
 colors:
-  blu: "#0b3d6e"
-  blu-scuro: "#072a4d"
+  blu-note: "#0f4c9c"
+  blu-notte: "#0a2e5c"
   blu-medio: "#2f6aa3"
-  su-blu: "#d7e5f3"
-  timbro: "#b3261e"
-  timbro-carta: "#fbeceb"
-  carta: "#e6eef6"
-  carta-2: "#f3f7fb"
+  blu-tinta: "#e8eff9"
+  blu-filo: "#c9d8ee"
+  su-blu: "#ffffff"
+  su-blu-2: "#b9cbe6"
+  fuoco-su-blu: "#f0b323"
   bianco: "#ffffff"
-  inchiostro: "#1d1d1b"
-  grigio: "#4f5b66"
-  filetto: "#c9d6e3"
-  focus-su-blu: "#f0b323"
-  mappa-0: "#dfe6ed"
-  mappa-1: "#b9cfe4"
-  mappa-2: "#8db1d3"
-  mappa-3: "#5c8dbd"
-  mappa-4: "#2f6aa3"
-  mappa-5: "#0b3d6e"
+  carta: "#f7f8fa"
+  inchiostro: "#121418"
+  inchiostro-2: "#5c6169"
+  filetto: "#e3e6ea"
+  filetto-2: "#d3d8de"
+  urgente: "#b3261e"
+  urgente-fondo: "#fbeceb"
+  attenzione: "#9a5b00"
+  attenzione-fondo: "#fdf1dc"
+  fatto: "#1f7a4d"
+  fatto-fondo: "#e6f3ec"
 typography:
   display:
-    fontFamily: "Titillium Web, system-ui, sans-serif"
-    fontSize: "2rem"
-    fontWeight: 700
-    lineHeight: 1
-    letterSpacing: "-0.01em"
+    fontFamily: "Instrument Sans, system-ui, sans-serif"
+    fontSize: "1.75rem"
+    fontWeight: 650
+    lineHeight: 1.1
+    letterSpacing: "-0.02em"
   headline:
-    fontFamily: "Titillium Web, system-ui, sans-serif"
-    fontSize: "1.375rem"
-    fontWeight: 700
+    fontFamily: "Instrument Sans, system-ui, sans-serif"
+    fontSize: "1.25rem"
+    fontWeight: 650
     lineHeight: 1.2
+    letterSpacing: "-0.01em"
   title:
-    fontFamily: "Titillium Web, system-ui, sans-serif"
-    fontSize: "1.0625rem"
-    fontWeight: 700
-    lineHeight: 1.3
+    fontFamily: "Instrument Sans, system-ui, sans-serif"
+    fontSize: "0.9375rem"
+    fontWeight: 600
+    lineHeight: 1.35
   body:
-    fontFamily: "Titillium Web, system-ui, sans-serif"
-    fontSize: "1.0625rem"
+    fontFamily: "Instrument Sans, system-ui, sans-serif"
+    fontSize: "0.9375rem"
     fontWeight: 400
     lineHeight: 1.45
     fontFeature: "tnum"
   body-small:
-    fontFamily: "Titillium Web, system-ui, sans-serif"
-    fontSize: "0.9375rem"
-    fontWeight: 400
-    lineHeight: 1.45
-  label:
-    fontFamily: "Titillium Web, system-ui, sans-serif"
+    fontFamily: "Instrument Sans, system-ui, sans-serif"
     fontSize: "0.8125rem"
-    fontWeight: 700
-    lineHeight: 1.45
-  protocollo:
-    fontFamily: "Titillium Web, system-ui, sans-serif"
-    fontSize: "0.6875rem"
     fontWeight: 400
-    letterSpacing: "0.08em"
+    lineHeight: 1.4
+  label:
+    fontFamily: "Instrument Sans, system-ui, sans-serif"
+    fontSize: "0.8125rem"
+    fontWeight: 500
+    lineHeight: 1.4
+  catalogo:
+    fontFamily: "IBM Plex Mono, ui-monospace, monospace"
+    fontSize: "0.75rem"
+    fontWeight: 500
+    lineHeight: 1.3
 rounded:
-  r: "4px"
-  timbro: "3px"
+  xs: "4px"
+  sm: "6px"
+  md: "8px"
   pill: "999px"
+  disco: "50%"
 spacing:
   s1: "4px"
   s2: "8px"
@@ -70,211 +74,251 @@ spacing:
   s4: "16px"
   s5: "24px"
   s6: "32px"
-  s7: "48px"
+  s7: "44px"
+  barra: "232px"
+  riga: "44px"
+  riga-densa: "34px"
 components:
-  testata:
-    backgroundColor: "{colors.blu}"
-    textColor: "{colors.bianco}"
-    padding: "24px 32px"
-  cerca-input:
-    backgroundColor: "{colors.bianco}"
-    textColor: "{colors.inchiostro}"
-    rounded: "{rounded.r}"
-    height: "56px"
-    padding: "0 16px 0 52px"
-  chip:
-    backgroundColor: "{colors.bianco}"
-    textColor: "{colors.inchiostro}"
-    typography: "{typography.body-small}"
-    rounded: "{rounded.pill}"
-    height: "34px"
-    padding: "0 12px"
-  chip-pressed:
-    backgroundColor: "{colors.blu}"
-    textColor: "{colors.bianco}"
-  campo-select:
-    backgroundColor: "{colors.bianco}"
-    textColor: "{colors.inchiostro}"
-    rounded: "{rounded.r}"
-    height: "40px"
-    padding: "0 12px"
-  timbro:
-    textColor: "{colors.blu}"
-    rounded: "{rounded.timbro}"
-    height: "76px"
-  timbro-urgente:
-    backgroundColor: "{colors.timbro-carta}"
-    textColor: "{colors.timbro}"
-  etichetta:
-    backgroundColor: "{colors.carta}"
-    textColor: "{colors.blu-scuro}"
-    typography: "{typography.label}"
-    rounded: "{rounded.r}"
-    padding: "1px 8px"
-  etichetta-tipo:
-    backgroundColor: "{colors.blu}"
-    textColor: "{colors.bianco}"
+  barra-laterale:
+    backgroundColor: "{colors.blu-note}"
+    textColor: "{colors.su-blu}"
+    width: "{spacing.barra}"
+  app-voce:
+    textColor: "{colors.su-blu}"
+    rounded: "{rounded.md}"
+    padding: "10px"
+  app-voce-attiva:
+    backgroundColor: "{colors.blu-notte}"
+    textColor: "{colors.su-blu}"
+  disco-marchio:
+    backgroundColor: "{colors.blu-note}"
+    textColor: "{colors.su-blu}"
+    rounded: "{rounded.disco}"
+    size: "46px"
+  disco-app:
+    backgroundColor: "{colors.su-blu}"
+    textColor: "{colors.blu-note}"
+    rounded: "{rounded.disco}"
+    size: "28px"
+  numero-catalogo:
+    textColor: "{colors.su-blu-2}"
+    typography: "{typography.catalogo}"
   primario:
-    backgroundColor: "{colors.blu}"
-    textColor: "{colors.bianco}"
-    rounded: "{rounded.r}"
-    height: "48px"
+    backgroundColor: "{colors.blu-note}"
+    textColor: "{colors.su-blu}"
+    rounded: "{rounded.sm}"
+    height: "38px"
     padding: "0 16px"
   primario-hover:
-    backgroundColor: "{colors.blu-scuro}"
+    backgroundColor: "{colors.blu-notte}"
   secondario:
     backgroundColor: "{colors.bianco}"
-    textColor: "{colors.blu}"
-    rounded: "{rounded.r}"
-    height: "40px"
-  altri:
+    textColor: "{colors.inchiostro}"
+    rounded: "{rounded.sm}"
+    height: "38px"
+    padding: "0 14px"
+  secondario-hover:
+    backgroundColor: "{colors.carta}"
+  fantasma:
+    textColor: "{colors.inchiostro-2}"
+    rounded: "{rounded.sm}"
+    height: "32px"
+    padding: "0 10px"
+  cerca:
     backgroundColor: "{colors.bianco}"
-    textColor: "{colors.blu}"
-    rounded: "{rounded.r}"
-    height: "44px"
-    padding: "0 24px"
-  altri-hover:
-    backgroundColor: "{colors.blu}"
-    textColor: "{colors.bianco}"
+    textColor: "{colors.inchiostro}"
+    rounded: "{rounded.md}"
+    height: "40px"
+    padding: "0 14px"
+  scheda:
+    textColor: "{colors.inchiostro-2}"
+    typography: "{typography.label}"
+    padding: "9px 14px"
+  scheda-attiva:
+    textColor: "{colors.blu-note}"
+  pillola-tipo:
+    backgroundColor: "{colors.blu-tinta}"
+    textColor: "{colors.blu-notte}"
+    typography: "{typography.body-small}"
+    rounded: "{rounded.pill}"
+    padding: "3px 10px"
+  filtro:
+    backgroundColor: "{colors.bianco}"
+    textColor: "{colors.inchiostro}"
+    rounded: "{rounded.pill}"
+    height: "32px"
+    padding: "0 12px"
+  filtro-attivo:
+    backgroundColor: "{colors.blu-note}"
+    textColor: "{colors.su-blu}"
+  riga:
+    backgroundColor: "{colors.bianco}"
+    textColor: "{colors.inchiostro}"
+    height: "{spacing.riga}"
+  riga-selezionata:
+    backgroundColor: "{colors.blu-tinta}"
+  stato-urgente:
+    backgroundColor: "{colors.urgente-fondo}"
+    textColor: "{colors.urgente}"
+    rounded: "{rounded.xs}"
+    padding: "1px 8px"
+  stato-attenzione:
+    backgroundColor: "{colors.attenzione-fondo}"
+    textColor: "{colors.attenzione}"
+    rounded: "{rounded.xs}"
+    padding: "1px 8px"
+  stato-fatto:
+    backgroundColor: "{colors.fatto-fondo}"
+    textColor: "{colors.fatto}"
+    rounded: "{rounded.xs}"
+    padding: "1px 8px"
 ---
 
-# Design System: JazzBandoUniversitario
+# Design System: Jazz
+
+Questo file è lo stesso in ogni app della famiglia Jazz (JazzBandoUniversitario, JazzCRM, JazzGrant e le prossime). Si cambia in un posto e si copia negli altri. Le differenze tra app stanno solo nella sezione "Una app, un numero" in fondo.
 
 ## Overview
 
-**Creative North Star: "Albo ufficiale"**
+**Creative North Star: "L'etichetta del disco"**
 
-The university noticeboard made legible. Every call (bando) carries what a real albo d'ateneo carries: a source and protocol number, an affixing date, and a deadline stamp. Unlike the real thing, the list is ordered by time left. The page is a dense working tool in Operate mode, not a showcase: one solid institutional-blue masthead holding the name and the search, pale "carta" bands for the work zones, near-black ink on white for the records.
+Ogni app Jazz è un disco della stessa etichetta. Come per i dischi Blue Note, a cambiare è il contenuto: l'etichetta e il blu restano sempre gli stessi. Ogni app ha il suo numero di catalogo: JAZZ 001 è Bando Universitario, JAZZ 002 è CRM, JAZZ 003 è Grant.
 
-Depth is paper, not light: 1px rules (filetti), a 2px blue underline under the results heading, flat fills. The one expressive device is the timbro, a double-bordered stamp with the days left in tabular figures, which turns red when a call closes within seven days and tilts slightly only in the detail panel. The world rejects the white-card job board with sidebar filters and the unreadable PA portal.
+Sono app di lavoro: chi le usa deve trovare subito la ricerca, i filtri e l'elenco, prima ancora di accorgersi dello stile. Il jazz sta in tre posti soli: la barra laterale blu, il disco del marchio e i numeri di catalogo. Il resto è un'app pulita, fatta come le migliori della categoria (Linear, Attio, everyapp): griglia allineata, filetti sottili, una scala tipografica vera.
 
-**Key Characteristics:**
-- Solid institutional blue masthead; white body; azure "carta" bands for filters and selected states.
-- One type family (Titillium Web 400/700), tabular figures everywhere.
-- 1px filetti, no shadows.
-- The timbro is the signature: double border, blue by default, red only for deadlines of 7 days or less.
-- Protocol line (source in bold blue, then scheda number and affixing date) in small tracked capitals on every record.
+Riferimenti di cura: everyapp.com per la famiglia di app sotto un marchio solo, Linear e Attio per le schermate dense. Non si copia il loro aspetto, si raggiunge il loro livello.
+
+**Caratteristiche chiave:**
+- Barra laterale blu Blue Note piena, sempre a sinistra, con il cambio app in alto.
+- Fondo bianco, testo quasi nero, filetti grigi sottili.
+- Un'etichetta tonda (il disco) come marchio, uguale in ogni app.
+- I numeri di catalogo e gli identificativi sono in carattere monospazio.
+- Rosso, ambra e verde compaiono solo quando c'è uno stato da segnalare.
 
 ## Colors
 
-Institutional blue and paper azure carry the whole page; red exists only as a stamp of urgency.
+Il blu è uno solo, e fa due lavori: costruisce la struttura (la barra laterale) e indica cosa si può fare (azione principale, scheda attiva, selezione).
 
 ### Primary
-- **Blu istituzionale** (blu): the masthead, the detail panel header, the primary button, pressed chips, the type tag, the results-heading rule, links, and the timbro border. The colour of the institution.
-- **Blu notte** (blu-scuro): hover for the primary and the close button, the focus ring on light surfaces, text on carta tags.
-- **Blu medio** (blu-medio): hover border on chips and fields; step 4 of the map.
-
-### Secondary
-- **Rosso timbro** (timbro) with **Carta timbro** (timbro-carta) as its fill: the urgent timbro only (deadline within 7 days). Nothing else is red.
+- **Blu Note** (`#0f4c9c`): il blu delle copertine e delle etichette Blue Note. È il fondo della barra laterale e il colore dell'azione principale, della scheda attiva, dei filtri accesi e dei link.
+- **Blu notte** (`#0a2e5c`): hover e pressione del blu, voce attiva nella barra, testo sopra la tinta azzurra.
+- **Blu medio** (`#2f6aa3`): solo per serie di dati e mappe, mai per i controlli.
+- **Tinta azzurra** (`#e8eff9`) e **filetto azzurro** (`#c9d8ee`): righe selezionate, pillole del tipo, fondi di sezione.
 
 ### Neutral
-- **Carta azzurra** (carta): the filter band, active-filter pills, tags, the selected row.
-- **Carta chiara** (carta-2): row hover, the map box, the footer.
-- **Bianco** (bianco): page ground, inputs, chips at rest.
-- **Inchiostro** (inchiostro): body text and titles.
-- **Grigio archivio** (grigio): secondary text (place, counts, notes, field labels in the detail sheet).
-- **Filetto** (filetto): every 1px rule and resting border.
-- **Azzurro su blu** (su-blu): secondary text on the blue masthead and counts inside pressed chips.
-- **Ambra focus** (focus-su-blu): the focus outline only, and only inside blue surfaces (masthead, detail header), where the dark-blue ring would vanish.
+- **Bianco** (`#ffffff`): il fondo del lavoro.
+- **Carta** (`#f7f8fa`): pannelli laterali di dettaglio, hover delle righe, fondo dei filtri.
+- **Inchiostro** (`#121418`) e **inchiostro 2** (`#5c6169`): testo principale e testo secondario.
+- **Filetto** (`#e3e6ea`) e **filetto 2** (`#d3d8de`): righe tra le voci, bordi di campi e pulsanti.
+- **Su blu** (`#ffffff`) e **su blu 2** (`#b9cbe6`): testo sulla barra laterale, il secondo per numeri di catalogo e voci secondarie.
 
-### Choropleth
-- **Mappa 0 to 5**: a six-step single-hue blue ramp from mappa-0 (no calls) to mappa-5 (equals blu). Region strokes are white; a hovered or selected region gets a 2.5px inchiostro stroke, and other regions drop to 35% opacity once one is chosen. Counts on steps 4 and 5 turn white.
+### Stati
+- **Urgente** (`#b3261e` su `#fbeceb`): scadenza entro 7 giorni, errore che blocca, lead perso.
+- **Attenzione** (`#9a5b00` su `#fdf1dc`): in ritardo, da controllare, dato mancante.
+- **Fatto** (`#1f7a4d` su `#e6f3ec`): vinto, inviato, completato.
+- **Fuoco su blu** (`#f0b323`): solo come anello di fuoco sopra la barra blu, dove il blu non si vedrebbe.
 
 ### Named Rules
-**The Red Stamp Rule.** Rosso timbro marks a deadline within 7 days and nothing else: no red buttons, red errors, or red accents.
+**La regola del blu solo.** Tutto ciò che è interattivo e in evidenza è blu Note. Non ci sono secondi colori d'accento, viola, gradienti o blu diversi da app ad app.
 
-**The One Blue Rule.** Every interactive emphasis is blu or a shade of it. There is no second accent hue.
+**La regola degli stati.** Rosso, ambra e verde segnalano uno stato e nient'altro. Non si usano per decorare, per i pulsanti o per le categorie.
 
 ## Typography
 
-**Display Font:** Titillium Web (with system-ui, sans-serif), self-hosted 400 and 700.
-**Body Font:** Titillium Web, same family.
+**UI:** Instrument Sans (Google Fonts, licenza OFL), pesi 400, 500, 600 e 650.
+**Catalogo:** IBM Plex Mono (licenza OFL), peso 500, solo per numeri di catalogo, identificativi, codici (SSD, CUP, decreti) e date in formato ISO.
 
-**Character:** One technical, slightly institutional sans-serif in two weights, with tabular numerals site-wide so counts, dates and days left line up like a register.
+Due famiglie, nessuna terza. I font si ospitano in locale nella cartella `assets/fonts/` di ogni app, così funzionano anche offline.
 
 ### Hierarchy
-- **Display** (700, 2rem, line-height 1): the wordmark only, "JazzBando" in 700 followed by "Universitario" in 400. 1.625rem below 860px.
-- **Headline** (700, 1.375rem, 1.2): the results count heading, the detail title (balanced wrapping), the empty-state message. The search input text uses this size too.
-- **Title** (700, 1.0625rem, 1.3): record titles in the list, clamped to two lines.
-- **Body** (400, 1.0625rem, 1.45): base text. Long prose such as the description is capped at 65ch.
-- **Body small** (400, 0.9375rem): place lines, chips, selects, the detail sheet, the panel header.
-- **Label** (700, 0.8125rem): field labels and chip-family names in blu, tags.
-- **Protocollo** (400, 0.6875rem, uppercase, 0.08em tracking): the protocol line, with the source in 700 blu.
+- **Display** (650, 1.75rem, -0.02em): il titolo della vista, uno per schermata ("Bandi aperti", "Lead", "Progetti").
+- **Headline** (650, 1.25rem): il titolo di un dettaglio o di un pannello.
+- **Title** (600, 0.9375rem): il titolo di una riga dell'elenco.
+- **Body** (400, 0.9375rem, numeri tabellari): il testo delle celle e dei campi.
+- **Body small** (400, 0.8125rem): testo secondario sotto i titoli delle righe.
+- **Label** (500, 0.8125rem): schede, intestazioni di tabella, etichette dei campi. In minuscolo normale, mai tutto maiuscolo, mai spaziato.
+- **Catalogo** (Plex Mono 500, 0.75rem): `JAZZ 001`, `JBU-4120`, `GIUR-06/A`, `2026-12-16`.
 
 ### Named Rules
-**The Register Rule.** Numbers are always tabular (`font-variant-numeric: tabular-nums` on body). Counts, dates and days left must align.
+**La regola dei numeri.** I numeri sono sempre tabellari (`font-variant-numeric: tabular-nums`), così le colonne di date, importi e conteggi stanno allineate.
 
-**The Two Weights Rule.** Only 400 and 700 ship. Hierarchy comes from size, weight and colour, never from a third weight or a second family.
+**La regola della scala.** Nelle liste la gerarchia si fa con il peso e con il colore del testo, a una dimensione sola: titolo 600 in inchiostro, riga sotto 400 in inchiostro 2. Il testo grande è solo per il titolo della vista.
 
 ## Layout
 
-A full-bleed three-band structure, each band with content capped at 1440px and 32px side padding: blue masthead (name and count on the left, search filling the rest), carta filter band (chip families in a wrapping row, then four selects plus "Azzera"), white body. The body is a two-column grid: the list (fluid) and a 420px right column (340px under 1100px) that sticks 16px from the top and holds the map, which the detail panel replaces.
-
-The spacing scale is 4, 8, 12, 16, 24, 32, 48 px (s1 to s7). Rows use 16px vertical padding and a 92px timbro column. The density is high on purpose: the typical session is a quick check.
-
-Responsive: below 860px the masthead stacks, the chip row becomes one horizontally scrolling line with a fade-out mask on the right, the right column moves above the list, the map hides behind a "Mappa per regione" toggle, and the detail panel becomes a fixed full-screen sheet. Selects go 4, then 2 (under 1100px), then 1 (under 360px), and 2 between 360 and 520px.
+- **Guscio:** barra laterale blu fissa a sinistra (232px), contenuto a destra con margini di 44px su desktop e 16px su mobile.
+- **Barra laterale, dall'alto in basso:** il disco e la scritta Jazz, il cambio app (le app della famiglia, ognuna con il suo disco piccolo e il numero di catalogo), poi la navigazione dell'app corrente, poi in fondo le impostazioni.
+- **Testata del contenuto:** titolo della vista e conteggio a sinistra, ricerca a destra, azione principale accanto alla ricerca.
+- **Sotto la testata:** le schede (le viste o i tipi principali) su un filetto, poi i filtri come pillole, poi l'elenco o la tabella.
+- **Dettaglio:** pannello a destra su fondo carta, largo 440px, oppure pagina intera su schermi stretti.
+- **Ritmo:** scala di spaziatura 4, 8, 12, 16, 24, 32, 44 px; righe da 44px, righe dense da 34px (CRM).
+- **Mobile, sotto 900px:** la barra laterale diventa una testata blu alta 56px con il disco, il nome dell'app e un menu; schede e filtri scorrono in orizzontale; il dettaglio apre a pagina intera.
+- **Larghezza:** il contenuto si allarga fino a 1440px, oltre crescono i margini, non le colonne.
 
 ## Elevation & Depth
 
-Completely flat. There are no shadows. Depth is conveyed by tone and rules: the blue masthead, the carta bands, the 1px filetto borders, and the 2px blu rule under the results heading. Sticky elements (the right column, the detail header) rely on solid fills, not shadows.
-
-### Named Rules
-**The Paper Rule.** Separation uses 1px filetti or a tonal band, never a shadow or a blur.
+Piatto. Le separazioni si fanno con filetti di 1px e con fondi tonali (carta, tinta azzurra), mai con ombre. L'unica ombra ammessa è quella dei menu a comparsa e delle finestre di dialogo (`0 8px 24px rgba(18,20,24,.12)`), perché devono stare sopra il resto.
 
 ## Shapes
 
-Gently squared corners at 4px (r) on inputs, buttons, tags, panels and active-filter pills. Two exceptions carry meaning: the type chips are full pills (999px), which marks them as toggles, and the timbro has a 3px corner with a 3px double border, like a rubber stamp. The timbro rotates -2deg only in the detail panel; in the list it stands straight. Icons are inline SVG line glyphs, 2px stroke with round caps, sized 1.1em in currentColor.
+- Raggi: 4px per gli stati, 6px per pulsanti e campi, 8px per pannelli e voci della barra, pillole tonde per filtri e tipi.
+- Il cerchio è riservato all'etichetta del disco: il marchio grande (46px) e i dischi delle app (28px). Nessun altro elemento è tondo, a parte le pillole.
+- Niente schede dentro schede: un elenco è fatto di righe su fondo bianco separate da filetti, non di riquadri.
 
 ## Components
 
-### Buttons
-Plain and institutional.
-- **Primary ("Vai al bando ufficiale"):** solid blu, white 700 text, 48px min-height, 4px corners, a trailing external-link icon; hover blu-scuro. One per detail.
-- **Secondary ("Scheda su MUR"):** white with a 1px filetto border, blu text at body-small, 40px; the border turns blu on hover.
-- **Outline ("Mostra altri", "Mappa per regione"):** white, 1px blu border, blu 700 text; "Mostra altri" inverts to solid blu on hover.
-- **Text ("Azzera i filtri"):** blu underlined text, no fill.
-- **Close (detail header):** transparent on blu, 1px white border at 50% alpha, icon plus "Chiudi"; hover blu-scuro.
+### Il disco
+L'etichetta tonda è il marchio. Il marchio grande ha il cerchio blu, un anello bianco e il foro centrale; i dischi delle app sono bianchi con il centro blu. È un SVG unico, condiviso tra le app; cambia solo il numero di catalogo stampato accanto.
 
-### Chips
-- **Style:** white pill, 1px filetto border, 34px tall, body-small, with a count in grigio at label size. Grouped in families, each led by a blu 700 label (Dottorato, Ricerca, Ruolo, Didattica, Altri).
-- **State:** pressed (`aria-pressed="true"`) is solid blu with white text and an su-blu count; hover sets the border to blu-medio; disabled sits at 45% opacity.
-- **Active filters ("attivo"):** 28px, 4px corners, carta fill, filetto border, label size; the border turns blu on hover; clicking removes the filter.
+### Cambio app
+In cima alla barra laterale: il disco piccolo, il nome dell'app e sotto il numero di catalogo in monospazio. L'app corrente ha il fondo blu notte. Ogni voce è un link vero all'altra app.
 
-### Tags (etichette)
-Small 4px-cornered labels below each record. The type tag is solid blu with white text. Region and SSD tags are carta with blu-scuro text.
+### Pulsanti
+- **Primario:** blu Note pieno, testo bianco, 38px, raggio 6px. Uno solo per schermata.
+- **Secondario:** bianco con bordo filetto 2, testo inchiostro.
+- **Fantasma:** solo testo inchiostro 2, per azioni di riga.
+- Fuoco: anello blu Note di 2px a 2px di distanza, istantaneo; sulla barra blu l'anello è giallo fuoco.
 
-### Inputs / Fields
-- **Search:** 56px white field set directly on the blue masthead, no border, 4px corners, headline-size text, blu search icon inset on the left. 48px and body size on mobile.
-- **Selects and the department field:** 40px, 1px filetto border, 4px corners, body-small; hover border blu-medio. Labelled above in blu 700 label type.
-- **Focus:** a 3px blu-scuro outline at 2px offset everywhere; inside blue surfaces it switches to ambra (focus-su-blu).
+### Schede e filtri
+- **Schede:** testo label in inchiostro 2; la scheda attiva è blu Note con una linea blu di 2px sotto.
+- **Filtri:** pillole bianche con bordo filetto; il filtro acceso è blu Note pieno con testo bianco.
 
-### Record row (riga)
-A full-width button: a timbro column (92px, 72px on mobile) and a text stack of title (2-line clamp), university and department in grigio, the protocol line, then tags. Separated by a 1px filetto bottom rule with no card. Hover is carta-2 and the selected row (`aria-current`) is carta.
+### Righe e tabelle
+- Riga: titolo (title) e sotto la riga secondaria (body small); colonne allineate; filetto sotto ogni riga.
+- Hover: fondo carta. Selezionata: tinta azzurra.
+- Intestazioni di tabella in label inchiostro 2, ordinabili con una freccia accanto, mai in maiuscolo.
+- Gli identificativi e i codici vanno nella colonna in monospazio.
 
-### Timbro (signature)
-The deadline stamp. A 76px-tall box (64px on mobile) with a 3px double blu border, showing the days left (or "oggi") in 700 at 1.75rem with tight tracking, and the date (dd/mm) below at 0.6875rem. Deadlines within 7 days add `.urgente`: timbro-red border and text on a timbro-carta fill. In the detail panel it grows to 112 by 92px and tilts -2deg next to "Scade il … alle …". It is decorative (`aria-hidden`); the same facts are given in text nearby.
+### Pillole e stati
+- Pillola del tipo: tinta azzurra, testo blu notte, tonda.
+- Stati: rettangoli a raggio 4px con fondo chiaro e testo scuro dello stesso colore (urgente, attenzione, fatto). Il testo dice lo stato, il colore lo rinforza: mai solo colore.
 
-### Map of Italy (mappa)
-An SVG choropleth of regions in the right column, inside a carta-2 box with a 1px filetto border. The fill follows the six mappa steps, with bold counts placed on each region. A five-swatch legend runs from "meno" to "più bandi". Clicking a region filters by it; clicking again clears the filter.
-
-### Detail panel (dettaglio)
-A white panel with a 1px filetto border that replaces the map in the right column and scrolls on its own. It has a sticky blu header carrying the protocol line and "Chiudi". The body holds the balanced headline, the tilted timbro with the deadline sentence, the actions, and a two-column definition sheet (128px term column in grigio, filetto rules). Missing source data is shown in italic grigio ("manca"), never invented. It is a full-screen sheet on mobile.
-
-### Navigation
-There is no navigation bar. The masthead is the only chrome; the footer is a carta-2 band of label-size grigio notes on source and authority.
+### Campi
+Bianchi, bordo filetto 2, raggio 6px, altezza 40px; etichetta sopra il campo, mai solo segnaposto. Errore sotto il campo, in rosso urgente.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** put every record behind a timbro, red only when 7 days or fewer remain.
-- **Do** give every record its protocol line: source in bold blu, scheda number, affixing date.
-- **Do** separate with 1px filetto rules and carta bands; keep the 2px blu rule as the one heavy line, under the results heading.
-- **Do** keep numbers tabular and type in Titillium Web 400/700 only.
-- **Do** switch the focus ring to ambra on blue surfaces, so focus stays visible there.
-- **Do** show missing data as missing ("manca", italic grigio), never as a guess.
+- **Do** tenere la barra laterale blu e il cambio app identici in ogni app della famiglia.
+- **Do** dare a ogni app il suo numero di catalogo e mostrarlo sotto il nome.
+- **Do** scrivere codici, identificativi e date ISO in IBM Plex Mono.
+- **Do** usare rosso, ambra e verde solo per gli stati, sempre con una parola che li dica.
+- **Do** verificare il contrasto: testo inchiostro su bianco, bianco su blu Note, blu notte su tinta azzurra superano tutti 4,5:1.
 
 ### Don't:
-- **Don't** use rosso timbro for anything but the urgent deadline stamp.
-- **Don't** add shadows, blurs or floating cards; records are rows on paper, not white cards.
-- **Don't** move filters into a sidebar; they live in the carta band under the masthead.
-- **Don't** tilt the timbro in the list; the -2deg rotation belongs to the detail panel only.
+- **Don't** introdurre un secondo colore d'accento, gradienti o un blu diverso in una singola app.
+- **Don't** usare ombre per separare righe o pannelli: si usano filetti e fondi tonali.
+- **Don't** usare etichette tutte maiuscole o spaziate, nemmeno nelle intestazioni di tabella.
+- **Don't** trasformare il disco in decorazione: compare solo nel marchio e nel cambio app, non sullo sfondo, non nelle righe.
+- **Don't** imitare copertine Blue Note vere (foto, titoli enormi, tipografia di Reid Miles): l'omaggio è il blu e l'etichetta, non la copia.
+- **Don't** aggiungere un terzo font.
+
+## Una app, un numero
+
+| Numero | App | Cosa la distingue (entro le regole sopra) |
+|---|---|---|
+| JAZZ 001 | JazzBandoUniversitario | Elenco dei bandi; mappa d'Italia per regione nella scala di blu (dal `blu-tinta` al `blu-note`); stato urgente solo per le scadenze entro 7 giorni; sito statico, chi lo usa arriva senza account. |
+| JAZZ 002 | JazzCRM | Righe dense da 34px; stati vinto (fatto), perso (urgente), in ritardo (attenzione); tema scuro ammesso, con gli stessi ruoli di colore. |
+| JAZZ 003 | JazzGrant | Bandi europei, scadenze e partner; stato urgente per le scadenze vicine, attenzione per i documenti mancanti. |
+
+Una nuova app prende il numero libero successivo (JAZZ 004) e una riga in questa tabella.

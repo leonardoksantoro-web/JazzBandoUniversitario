@@ -42,7 +42,7 @@ JazzBandoUniversitario gathers in one place the active calls (bandi) of every It
 ## Brand Commitments
 
 - The name is JazzBandoUniversitario, part of the user's "Jazz" family of projects (see JazzCRM).
-- No logo exists yet.
+- Visual identity: the shared Jazz family system in DESIGN.md, "L'etichetta del disco" (owner decision 2026-12-18): Blue Note blue #0f4c9c, blue sidebar with the app switcher, round record-label mark, catalogue number JAZZ 001.
 
 ## Evidence on Hand
 
