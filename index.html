@@ -8,10 +8,11 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script>document.documentElement.dataset.tema = new URLSearchParams(location.search).get('tema') || localStorage.getItem('jazz-tema') || 'chiaro';</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="disco" viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="#fff"/><circle cx="24" cy="24" r="15" fill="currentColor"/><circle cx="24" cy="24" r="9.5" fill="none" stroke="#fff" stroke-width="1.2" opacity=".55"/><circle cx="24" cy="24" r="2.6" fill="#fff"/></symbol>
+  <symbol id="disco" viewBox="0 0 48 48"><circle cx="24" cy="24" r="23.5" fill="#0b1a33"/><circle cx="24" cy="24" r="21" fill="none" stroke="#fff" stroke-opacity=".12"/><circle cx="24" cy="24" r="18.5" fill="none" stroke="#fff" stroke-opacity=".12"/><circle cx="24" cy="24" r="12.5" fill="#f4efe3"/><circle cx="24" cy="24" r="9" fill="currentColor"/><circle cx="24" cy="24" r="2.2" fill="#f4efe3"/></symbol>
 </svg>
 <div class="guscio">
 <aside class="barra" aria-label="Famiglia Jazz">
@@ -29,6 +30,7 @@
       <a href="#piede">Fonti e licenze</a>
       <a href="https://github.com/leonardoksantoro-web/JazzBandoUniversitario">Codice su GitHub</a>
     </nav>
+    <div class="tema" role="group" aria-label="Tema"><button type="button" data-tema-scegli="chiaro" aria-pressed="true">Chiaro</button><button type="button" data-tema-scegli="scuro" aria-pressed="false">Scuro</button></div>
   </details>
   <p class="barra-piede">Open source, licenza MIT</p>
 </aside>

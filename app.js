@@ -461,3 +461,11 @@ const stretto = matchMedia('(max-width: 900px)');
     }
   }
 })();
+
+// Tema chiaro o scuro: il chiaro è il default, la scelta resta salvata (chiave condivisa dalle app Jazz)
+function tema(t) {
+  document.documentElement.dataset.tema = t;
+  document.querySelectorAll('[data-tema-scegli]').forEach(b => b.setAttribute('aria-pressed', b.dataset.temaScegli === t));
+}
+tema(document.documentElement.dataset.tema || 'chiaro');
+document.querySelectorAll('[data-tema-scegli]').forEach(b => b.addEventListener('click', () => { localStorage.setItem('jazz-tema', b.dataset.temaScegli); tema(b.dataset.temaScegli); }));
